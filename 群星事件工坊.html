@@ -1,0 +1,3243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>群星事件工坊</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#0d131c;--panel:#111923;--line:#26333f;--edge:#303f4b;--soft:#9dabb9;--dim:#748595;--fg:#e6edf3;--green:#61e6c2;--gold:#f0c278;--mono:Consolas,'Courier New',monospace;--head:64px;--left:clamp(252px,19.5vw,336px);--right:clamp(309px,24.1vw,440px);--gutter:clamp(16px,1.55vw,30px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 'Microsoft YaHei UI','Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;overflow:hidden}
+.symbols{position:absolute;width:0;height:0}
+button,input,textarea,select{font:inherit;color:inherit;outline:none;border:0;background:none;min-width:0}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#b1c1ce;line-height:1.3;white-space:nowrap;padding:7px 10px;border-radius:6px;transition:background .13s,color .13s,border-color .13s}
+button:hover{color:white;background:#a4c9eb12}
+button:disabled{opacity:.34;cursor:default;background:none}
+button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+h2,h3,h4,p{margin:0}
+h2{font-size:16px;letter-spacing:.6px;font-weight:600}
+input,textarea{padding:0}
+textarea{display:block;resize:none}
+textarea::placeholder,input::placeholder{color:#768794}
+[hidden]{display:none!important}
+*{scrollbar-width:thin;scrollbar-color:#354655 transparent}
+::selection{color:white;background:#22776e}
+.ico{height:17px;width:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.row,#top,.identity,#refs,nav,.search,.switch,.tagline,.gameTitle,.choice,.modalHead,.foot,.fieldLabel,.speak,.navItem{display:flex;align-items:center}
+.space{flex:1}
+.rule{height:22px;width:1px;flex:none;background:var(--line)}
+.tool{padding:0;width:32px;height:32px;flex:none}
+.outline,.primary,.danger{height:36px;border:1px solid #394955;background:#18232e;padding:0 16px;gap:8px;color:#e1eaf0}
+.outline:hover{background:#213240;border-color:#536a7c}
+.primary{color:#092d2a;background:var(--green);border-color:#76eacc;font-weight:600}
+.primary:hover{background:#86f6d7;color:#08271f}
+.danger{color:#ff9696;background:#ff838315;border-color:#8b494f}
+button.dangerText{color:#ff9292}
+#top{height:var(--head);border-bottom:1px solid var(--line);padding:0 23px;background:#101721;gap:9px;position:relative;z-index:3}
+.identity{gap:11px;margin-right:14px}
+.identity strong{font-size:19px;letter-spacing:1.2px;white-space:nowrap}
+.mark{width:35px;height:35px;color:var(--green);filter:drop-shadow(0 0 7px #59f8d233)}
+#project{gap:10px;font-size:15px;max-width:36vw;color:#c8d4df}
+#project .ico:first-child{color:#8aa1b0}
+#project span,.truncate,.navItem span,.chapter b,.jumpLink{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#project .ico:last-child,#top .primary .ico:last-child{width:14px}
+#status{color:var(--soft);font-size:13px;display:flex;align-items:center;gap:7px;padding:6px;white-space:nowrap;flex-shrink:0}
+#top .saveFile{margin-left:0;color:#92f0d8;border-color:#35665e;background:#152e31}
+#top .saveFile:hover{background:#1b423f}
+.modalBody .hint.fileMode{color:var(--green)}
+#status .ico{color:var(--green);width:17px}
+#status.error,#status.error .ico{color:#ff9885}
+#top .rule.middle{margin:0 7px;height:18px}
+#top .outline{margin-left:10px}
+#top .refreshFile{margin-left:0}
+#top .refreshFile[aria-busy=true] .ico{animation:refreshFile .85s linear infinite}
+@keyframes refreshFile{to{transform:rotate(360deg)}}
+#top .tool .ico{width:18px;height:18px}
+#top .primary{margin-left:3px}
+main{height:calc(100% - var(--head));display:grid;grid-template-columns:var(--left) minmax(0,1fr) var(--right)}
+aside{background:var(--panel);min-height:0;position:relative;z-index:2}
+#left{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.sHead{padding:17px 16px 12px}
+.sHead .row{gap:7px}
+.sHead .row>.ico{color:var(--green);height:19px;width:19px}
+.sHead .tool{width:27px;height:27px;color:#94a7b7}
+.sHead .plus{border:1px solid #3c505d;color:var(--green);background:#1a2a34}
+.sHead .plus:hover{border-color:var(--green)}
+#total{font:13px var(--mono);border-radius:5px;background:#202e3b;color:#afbfcb;padding:3px 6px}
+.search{gap:9px;padding:0 9px;height:35px;margin-top:14px;background:#0b121b;border:1px solid #293946;border-radius:6px;color:#8496a4}
+.search:focus-within{border-color:#44857c}
+.search input{flex:1;font-size:13px;color:#dce7ed}
+.search button{padding:0;color:#8297a9}
+kbd{font:12px var(--mono);color:#8ea1b1;border:1px solid #30404c;border-radius:4px;line-height:17px;padding:0 5px}
+#tree{flex:1;overflow:auto;padding:0 9px 12px;scroll-padding-block:5px}
+.chapter,.navItem{width:100%;justify-content:flex-start;overflow:hidden;text-align:left}
+.chapter{gap:8px;height:42px;padding:0 9px;color:#d7e2eb;margin-top:3px;letter-spacing:.2px}
+.chapter b{font-weight:600}
+.chapter .ico{color:#879bad;width:15px}
+.chapter em{font:12px var(--mono);margin-left:auto;color:#788e9e}
+.navItem{position:relative;font-size:14px;color:#adbdca;height:37px;gap:9px;padding:0 10px 0 19px;border-radius:5px}
+.navItem .ico{width:15px;height:15px;color:#718a9d}
+.navItem.nativeEvent{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:22px 17px;gap:0 10px;height:50px;align-content:center}
+.navItem.nativeEvent .ico{grid-row:1/3}
+.navItem.nativeEvent span{grid-area:1/2}
+.navItem.nativeEvent code{grid-area:2/2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.navItem code{min-width:37px;font:13px var(--mono);color:#8699ad}
+.navItem.selected{color:#7df3d1;background:linear-gradient(90deg,#19403f,#183338);box-shadow:inset 0 0 0 1px #26534f}
+.navItem.selected:before{content:'';height:22px;width:3px;position:absolute;left:0;background:var(--green);border-radius:0 2px 2px 0}
+.navItem.selected .ico,.navItem.selected code{color:var(--green)}
+#refs{border-top:1px solid var(--line);justify-content:space-evenly;height:55px;flex:none;background:#111a24}
+#refs button{gap:7px;font-size:13px}
+#refs .rule{height:16px}
+#drafts{flex:none;justify-content:flex-start;margin:9px 12px 12px;padding:11px 12px;gap:8px;border:1px solid #304450;background:#14242f;color:#d7e7ee;font-size:13px}
+#drafts:hover{border-color:#467267;background:#193039}
+#drafts .ico:first-child{color:var(--green)}
+#drafts small{font-size:12px;margin-left:auto;color:#92a7b8;font-variant-numeric:tabular-nums}
+#drafts .ico:last-child{color:#7c94a4;width:14px}
+#drafts.error small,#drafts.error .ico:first-child{color:#ffab95}
+.empty{padding:24px 12px;color:var(--soft);text-align:center;line-height:2}
+#stage{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;min-height:0;background:#080f1a}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#bar{padding:0 var(--gutter);flex:none;height:70px;gap:10px}
+.switch{background:#0c141fdb;border:1px solid #2c3a48;padding:3px;border-radius:8px;gap:2px}
+.switch button{font-size:13px;height:30px;color:#99aab9;gap:7px;padding:0 13px;border-radius:5px}
+.switch button.on{background:#1a3d3e;color:#7feacb;box-shadow:0 0 0 1px #285954 inset}
+#bar .ico{width:16px;height:16px}
+#bar>.tool{border:1px solid #334355;background:#101a27aa}
+#bar>.tool:hover{color:var(--green)}
+#bar [data-act=preview]{font-size:13px}
+#bar [data-act=preview].on{color:var(--green);background:#163737}
+.mobile{display:none}
+#desk{overflow:auto;display:flex;flex:1;min-height:0;padding:13px clamp(14px,2vw,36px) 17px;container-type:size}
+#window{--pad:16px;--curve:12px;position:relative;isolation:isolate;width:min(100%,clamp(518px,41vw,656px));margin:auto;flex:none;filter:drop-shadow(0 13px 30px #0009) drop-shadow(0 0 12px #3adcab0b);padding:2px 2px 3px}
+#window:before,#window:after,.frameInset{content:'';position:absolute;inset:0;z-index:-3;clip-path:polygon(var(--curve) 0,calc(100% - var(--curve)) 0,100% var(--curve),100% calc(100% - var(--curve)),calc(100% - var(--curve)) 100%,var(--curve) 100%,0 calc(100% - var(--curve)),0 var(--curve))}
+#window:before{background:linear-gradient(130deg,#94e8c9,#488d87 13%,#305854 30%,#48857c 47%,#305c58 73%,#76cbb3 95%);opacity:.97}
+#window:after{background:linear-gradient(130deg,#1a3e3f,#102629 25%,#0b1e23 70%,#173534);inset:1px;z-index:-2}
+.frameInset{inset:4px;background:linear-gradient(120deg,#53baac44,#2f73622e 66%,#50ad9644);z-index:-1}
+.frameInset:after{content:'';position:absolute;inset:1px;background:linear-gradient(135deg,#153333,#0f2228 64%,#102828);clip-path:inherit}
+.gameTitle{height:54px;position:relative;padding:0 var(--pad);gap:10px;background:radial-gradient(ellipse at 24% -25%,#38796769,transparent 75%);overflow:hidden}
+.gameTitle:before{content:'';position:absolute;pointer-events:none;inset:3px 7px 0;background-image:url("data:image/svg+xml,%3Csvg width='36' height='21' viewBox='0 0 36 21' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 0h12l6 10.5-6 10.5H6L0 10.5Z M24 10.5h12M0 10.5h-2' fill='none' stroke='%2391e1c9' stroke-opacity='.095' stroke-width='.7'/%3E%3C/svg%3E");mask-image:linear-gradient(95deg,#000,transparent 87%)}
+.gameTitle .gem{width:20px;height:20px;color:#8deaca;filter:drop-shadow(0 0 5px #43fcd780)}
+.gameTitle input{position:relative;min-width:0;flex:1;font-size:23px;letter-spacing:1.5px;color:#f1f8ec;text-shadow:0 1px 5px #000;font-weight:600;line-height:1.55;border-radius:3px}
+.gameTitle input:focus,.speak input:focus{box-shadow:inset 0 -1px #53c8a8}
+.gameTitle .eid{font:14px var(--mono);color:#91c9b9;letter-spacing:.4px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gameTitle .tool{color:#a0c4bd;width:25px;height:27px;border-radius:4px}
+.gameTitle .tool:hover{color:#baffeb;background:#61e6c217}
+.gameTitle .hasNote{color:var(--gold)}
+.eventline{margin:-1px 10px 0;height:1px;position:relative;background:linear-gradient(90deg,#264b47,#6fbc9d,#26504d)}
+.eventline:after{content:'';position:absolute;background:#9fd7b4;left:50%;top:-2px;width:5px;height:5px;transform:rotate(45deg);box-shadow:0 0 6px #8fe5bc}
+.gameMain{padding:11px var(--pad) 13px}
+.picture{width:100%;aspect-ratio:2.88;position:relative;border:1px solid #4f8278;background:#06171e;isolation:isolate;overflow:hidden}
+.picture>img.scene{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;position:absolute}
+.picture:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#08141933,transparent 18%,transparent 77%,#08161938),repeating-linear-gradient(180deg,transparent,transparent 3px,#0926290c 3px,#0926290c 4px);box-shadow:inset 0 0 10px #071e2480;pointer-events:none}
+.corners:after,.corners:before{content:'';pointer-events:none;position:absolute;inset:0;z-index:1;background:linear-gradient(#a6e2cf,#a6e2cf) left top/11px 2px,linear-gradient(#a6e2cf,#a6e2cf) left top/2px 11px,linear-gradient(#a6e2cf,#a6e2cf) right top/11px 2px,linear-gradient(#a6e2cf,#a6e2cf) right top/2px 11px;background-repeat:no-repeat;opacity:.94}
+.corners:after{transform:rotate(180deg)}
+.picture.unillustrated{aspect-ratio:auto;background:radial-gradient(ellipse at top,#1b373a60,transparent 85%),#0c2025;border-color:#315955}
+.picture.unillustrated:after{background:none}
+.unillustrated.corners:before,.unillustrated.corners:after{opacity:.45}
+.artNote{display:block;min-width:0;position:relative;padding:12px 16px;line-height:1.75;color:#c8deda;cursor:text}
+.artNote textarea{color:inherit;font:inherit;line-height:inherit;background:none;display:block;width:100%;overflow:auto;max-height:180px}
+.artNote.missing{display:grid;align-items:center;min-height:68px}
+.artNote.missing span{display:none}
+.artNote.missing textarea{text-align:center}
+.artNote textarea::placeholder{color:#97b4b3;letter-spacing:1px}
+.artNote>.ico{position:absolute;right:12px;top:14px;width:13px;height:16px;pointer-events:none;color:#93b9ae}
+.artNote.missing>.ico{top:50%;transform:translateY(-50%)}
+.artNote:focus-within>.ico{visibility:hidden}
+.artNote:has(textarea:read-write):hover{background:#2457502e}
+.artNote:has(textarea:read-write:focus){box-shadow:inset 0 0 0 1px #4a9e8b;background:#102b2c}
+.scriptHint{font:11px var(--mono);color:#8298a6;cursor:help;white-space:nowrap}
+.artNote span{font-size:13px;color:#84c6b4;display:flex;gap:7px;align-items:center;margin-bottom:4px}
+.artNote .ico{width:15px}
+.picture.illustrated+.artNote{border:1px solid #315955;margin-top:8px}
+.talk .picture.unillustrated{display:grid;grid-template-columns:36% minmax(0,1fr);min-height:clamp(164px,26cqh,235px);align-items:center}
+.talk .unillustrated:has(.portrait) :is(.missing,.artNote){grid-column:2}
+.talk .unillustrated:has(.portrait) .artNote{border-left:1px solid #35544f;margin-block:14px}
+.talk .unillustrated:not(:has(.portrait)) :is(.missing,.artNote){grid-column:1/-1;margin-bottom:46px}
+.talk .unillustrated .portrait{left:18%;width:36%;object-position:bottom}
+.talk .unillustrated .speak{left:18%;transform:translateX(-50%);max-width:35%}
+.talk .unillustrated .speak input{max-width:100%}
+.portrait{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:98%;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 10px #0009)}
+.speak{position:absolute;bottom:9px;left:8px;z-index:2;gap:3px;padding:3px 8px 3px 12px;border:1px solid #54837d;background:#0c2228f2}
+.speak input{font-size:16px;color:#f7d28a;width:122px}
+.portraitField{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:36px;padding:4px 10px;background:#0c2025;border:1px solid #315955;border-radius:4px;font-size:13px;color:#97cfc0;cursor:text}
+.portraitField .ico{width:15px;height:15px;flex:none}
+.portraitField span{white-space:nowrap}
+.portraitField input{flex:1;width:0;border-left:1px solid #35544f;padding:2px 9px;font-size:14px;color:#f0d29b}
+.portraitField input::placeholder{color:#99b5b7;font-size:13px}
+.portraitField small{color:#99b5b7;font-size:12px;white-space:nowrap}
+.portraitField small.unknown{color:#efbd77}
+.portraitField:hover{border-color:#508677}
+.portraitField:focus-within{border-color:#61c7ac;box-shadow:0 0 0 2px #50bda613}
+#window.talk{width:min(100%,780px)}
+.talk .picture.illustrated{aspect-ratio:2.75}
+.talk .lower{display:grid;grid-template-columns:1.08fr 1fr;gap:12px}
+#description:not(:empty){margin-top:9px}
+.descBar,.descTabs{display:flex;align-items:center;gap:5px}
+.descBar{color:#97cfc0;font-size:13px}
+.descBar>span{margin-right:4px;white-space:nowrap}
+.descBar button{flex:none;height:27px;padding:0 6px;gap:4px;color:#abd0c8;border-radius:4px;font-size:13px}
+.descBar .ico{width:15px;height:15px}
+.descBar .tool{width:26px}
+.descBar button:hover{color:#cdfff0;background:#32665d66}
+.descTabs{position:relative;min-width:0;overflow-x:auto;scrollbar-width:none;gap:5px}
+.descBar .descTab,.descBar .descAdd{min-width:29px;font:14px var(--mono);border:1px solid #35605b;background:#10292c}
+.descBar .pooled{border-color:#736145;color:#f3cf91;background:#302e24}
+.descBar .joined{margin-left:-3px}
+.descBar .descTab:hover,.descBar .descAdd:hover{border-color:#62bdab}
+.descBar .descTab[aria-pressed=true]{background:#265b51;color:#b8ffeb;border-color:#66d9b7;box-shadow:inset 0 -2px #66d9b7}
+.descBar .descTab.pooled[aria-pressed=true]{background:#51402a;color:#ffe1ad;border-color:#dfb66f;box-shadow:inset 0 -2px #dfb66f}
+.descBar .descAdd{border-style:dashed;color:var(--green)}
+.descBar .descRoll{color:var(--gold)}
+#description:not(:empty)+.lower{margin-top:8px}
+@container (max-width:460px){
+ .descBar{gap:3px;font-size:12px}
+ .descBar button{padding:0 4px;font-size:12px;gap:2px}
+ .descBar .descTab,.descBar .descAdd{min-width:26px}
+ .descBar .tool{width:22px}
+ .descBar .descRoll{font-size:0;gap:0}
+ .descBar:has(.descRoll) [data-act=descRandom]{display:none}
+}
+.lower{margin-top:10px}
+.copyBox{position:relative;overflow:hidden;background:linear-gradient(110deg,#0c2024,#0b1c21);border:1px solid #2a4949;box-shadow:inset 0 1px 9px #030f1480;color:#dee9e7}
+.bodyText,.readText{padding:12px 15px;line-height:1.73;font-size:clamp(15px,1.07vw,18px);overflow-wrap:anywhere;white-space:pre-wrap;letter-spacing:.2px;width:100%;height:100%;scrollbar-color:#48766e #0f282d;overflow-y:auto}
+.bodyText{position:absolute;inset:0;background:#0b1c21;opacity:0;pointer-events:none;z-index:1}
+.bodyText:focus{opacity:1;pointer-events:auto;box-shadow:inset 0 0 0 1px #4a9e8b}
+.readText{cursor:text;min-height:112px;max-height:clamp(135px,calc(100cqh - var(--fixed,362px)),490px)}
+.readText p+p{margin-top:.56em}
+.readText{scrollbar-width:none;overscroll-behavior-y:contain}
+.copyBox:after{content:'';position:absolute;top:var(--y,0);right:4px;height:var(--h,0);width:3px;pointer-events:none;border-radius:4px;background:#5e9c91}
+.copyBox:focus-within:after{display:none}
+.copyBox.overflow:before{content:'';position:absolute;right:4px;top:5px;bottom:5px;background:#1b393a;width:3px;border-radius:4px;pointer-events:none}
+.copyBox.more:not(:focus-within) .readText{mask-image:linear-gradient(#000 calc(100% - 15px),transparent)}
+.readText .who{color:#f1cb84}
+.readText .aside{color:#8eb6af;font-size:.93em}
+.readText .shade,.placeholder{color:#81999c}
+.buttons{margin-top:12px;display:grid;grid-auto-rows:max-content;gap:7px;align-content:start}
+.talk .buttons{margin-top:0}
+.choice{border:1px solid #447365;position:relative;min-height:38px;background:linear-gradient(180deg,#21473f,#163831);padding:3px 6px 3px 12px;gap:5px;box-shadow:inset 0 0 0 2px #071e1c7a,0 2px 3px #0003;cursor:text}
+.choice:hover{border-color:#69b3a0}
+.choice.active{border-color:#6bd1aa;background:linear-gradient(180deg,#285a4d,#19483f);box-shadow:0 0 10px #61e6c216,inset 0 0 0 2px #0f302e,inset 0 0 20px #5feeaf0d}
+.choice.active:before{content:'';position:absolute;left:0;width:2px;top:6px;bottom:6px;background:#8cf0bb}
+.choice .letter{flex:none;font:14px var(--mono);color:#94bdae;width:22px;padding:3px 0}
+.choice.active .letter{color:#ffe0a2}
+.choice textarea{padding:3px 0;width:100%;line-height:1.45;font-size:15px;text-align:center;color:#d4f5e5;overflow:hidden}
+.choice.active textarea{color:#eafff1}
+.choice .tool{color:#88b9aa;width:27px;height:26px}
+.choice .tool:hover{color:white}
+.addOption{color:#91b7ae;min-height:31px;font-size:13px;border:1px dashed #375a55;border-radius:2px;padding:4px}
+.addOption:hover{border-color:#62b09c;color:#aaf3da;background:#193836}
+.addOption .ico{width:15px}
+#window.preview .editOnly{display:none}
+.preview .readText,.preview .choice{cursor:default}
+.preview .choice{padding:3px 9px}
+.preview .choice textarea{pointer-events:none}
+nav{gap:24px;justify-content:center;padding:12px 20px 24px;flex:none}
+nav .outline{min-width:107px;background:#101e2be0;font-size:14px;border-color:#384d60;color:#deebf3;height:37px}
+nav button.outline:hover{background:#18303b;border-color:#5a897e;color:var(--green)}
+nav .ico{height:16px}
+#position{font:15px var(--mono);color:#8c9fad;gap:9px;min-width:98px}
+#position b{color:var(--green);font-weight:500}
+#position span{color:#5a7486}
+#right{border-left:1px solid var(--line);overflow:auto;scrollbar-gutter:stable}
+.block{padding:12px var(--gutter)}
+.block+.block{border-top:1px solid var(--line)}
+.block .row{gap:6px;min-height:26px;white-space:nowrap}
+.block h2{font-size:15px;letter-spacing:.3px}
+.block .row>.ico{width:17px;height:17px;color:var(--green)}
+.block[data-group=after] .row>.ico{color:var(--gold);fill:#f3b86017}
+.block .row .tool{width:22px;height:24px;color:#8296a7}
+.block .row .tool:hover{color:var(--green)}
+.block .row .tool .ico{height:15px;width:15px}
+.block[data-group=description] .field{margin-top:8px;position:relative}
+.block[data-group=description] .row{flex-wrap:wrap}
+#descWhen:not(:disabled){padding-right:33px}
+#descWhen+.tool{position:absolute;top:5px;right:7px;width:22px;height:22px;color:#8296a7}
+#descWhen+.tool:hover{color:var(--green)}
+#descWhen+.tool .ico{width:14px;height:14px}
+.descRule,.noOptions{font-size:12px;color:var(--soft)}
+.descRule b{font:12px var(--mono);color:var(--gold)}
+.block .fieldLabel{padding:8px 0 4px}
+.block .box{min-height:46px;padding:7px 10px}
+.fieldLabel{gap:7px;padding:13px 0 6px;color:#c7d2dc;font-size:13px;line-height:20px;cursor:text}
+.fx .fieldLabel{color:#e5c890}
+.fieldLabel .ico{height:14px;width:14px;color:#708596}
+.box,.single{display:block;background:#0b121b;border:1px solid #2c3946;width:100%;border-radius:6px;font-size:13.5px;padding:9px 11px;line-height:1.65;color:#d1dee8;transition:border-color .15s;scrollbar-color:#384956 transparent}
+.box{min-height:52px;max-height:176px;resize:vertical}
+.box:hover,.single:hover{border-color:#405560}
+.box:focus,.single:focus{border-color:#50bda6;box-shadow:0 0 0 2px #50bda613;background:#0a141c}
+.fx .box:focus{border-color:#d8ad6e;box-shadow:0 0 0 2px #d8ad6e10}
+.box:disabled{opacity:.58;resize:none}
+.single{height:39px}
+.optPicker{flex:none;font-size:12px;border:1px solid #315954;color:#97ebd5;border-radius:5px;padding:4px 7px;gap:5px;background:#152e31}
+.optPicker:hover{border-color:#64c6b0;background:#1d423f}
+.descRule+.optPicker{color:#f3ce93;background:#322b20;border-color:#745c3c}
+.optPicker .ico{width:13px;height:14px}
+.jumpLink{font:12px var(--mono);color:#71d5bd;padding:0 3px;gap:4px;max-width:48%;margin-left:auto}
+.jumpLink .ico{color:inherit}
+.block.closed .field{display:none}
+.fieldLabel .expandField{padding:1px 2px;margin-left:auto;opacity:0}
+.field:is(:hover,:focus-within) .expandField{opacity:1}
+.jumpLink+.expandField{margin-left:0}
+.branchAdd,.branchTools button,.weightAdd{color:#96cdbe;font-size:12px;padding:2px 4px;gap:3px;line-height:18px}
+.branchAdd:hover,.branchTools button:hover,.weightAdd:hover{color:var(--green);background:#61e6c215}
+.branchAdd .ico,.weightAdd .ico,.fieldLabel .branchAdd .ico{width:13px;height:13px;color:inherit}
+.fieldLabel .branchAdd{margin-left:auto}
+.fieldLabel .branchAdd+.jumpLink,.fieldLabel .branchAdd+.expandField{margin-left:0}
+.fieldLabel .branchAdd+.jumpLink{max-width:26%;min-width:0}
+.block .fieldLabel{white-space:nowrap}
+.branchTools,.branchHead,.branchToggle,.branchInput,.weightHead{display:flex;align-items:center;gap:6px;min-width:0}
+.branchTools{margin:8px 0 4px}
+.branchTools small{color:#98acbf;font-size:12px}
+.branchTools .branchAdd,.weightAdd{border:1px solid #33544f;border-radius:4px;background:#172d30;padding-inline:6px}
+.branch{margin-top:5px;border:1px solid #30404d;border-radius:6px;background:#131f2a;overflow:hidden}
+.branch:has([aria-expanded=true]){border-color:#42535c}
+.branch.chained{margin-left:9px;border-left:2px solid #4a776c}
+.branchHead{padding:2px 5px 2px 2px;gap:2px}
+.branchToggle{flex:1;justify-content:flex-start;min-height:29px;font-size:13px;padding:4px;gap:5px;color:#dce8ef}
+.branchToggle b{font-weight:normal;color:#8fe0c7;font-size:15px}
+.branch[data-kind^=random] .branchToggle b{color:var(--gold)}
+.branchToggle .ico,.branchHead .ico,.weightHead .ico{width:15px;height:15px;color:#8ca5b6}
+.branchToggle small{font-size:12px;color:#95a9b9;min-width:0;margin-left:3px}
+.branchHead .tool,.weightHead .tool{width:24px;height:25px}
+.branchBody{padding:0 8px 9px}
+.branchInput{margin-top:5px;align-items:flex-start;position:relative}
+.branchInput>span{font-size:12px;color:#9fb3c3;white-space:nowrap;padding-top:7px}
+.branchInput:has([data-bfield=effect])>span{color:#e5c890}
+#right .branchInput .box{flex:1;min-width:0;min-height:34px;max-height:none;padding:6px 8px;line-height:1.55;font-size:13px;resize:vertical}
+.branchInput .jumpLink{position:absolute;left:0;top:29px;max-width:28px;font-size:0}
+.branchInput .jumpLink .ico{width:14px;height:14px}
+.branchInput:has(.jumpLink){min-height:48px}
+.numeric{align-items:center;margin:2px 0}
+.numeric span{padding:0}
+.numeric input{width:86px;max-width:65%;background:#09151f;border:1px solid #384c5a;color:var(--gold);font:14px var(--mono);padding:5px 7px;border-radius:4px}
+.numeric input:focus{border-color:var(--green)}
+.weighted{background:#111b25;border:1px solid #2d3f4c;padding:6px 7px 8px;margin-bottom:7px;border-radius:5px}
+.weightHead{justify-content:space-between}
+.weightAdd{width:100%}
+.branchInput textarea:read-only{resize:none}
+.many .buttons{gap:5px}
+.many .choice{min-height:33px;padding-block:1px}
+.many .choice textarea{padding-block:2px}
+.many:not(.talk) .picture.illustrated{max-height:clamp(116px,24cqh,204px)}
+.many .readText{min-height:90px;max-height:clamp(90px,calc(100cqh - var(--fixed,362px)),490px)}
+.many:not(.talk):has(.choice:nth-child(6)) .picture.illustrated{max-height:clamp(103px,21cqh,182px)}
+.many .buttons{max-height:max(190px,calc(100cqh - 304px));overflow-y:auto}
+@media(min-width:1151px){
+ .many.talk .buttons{max-height:max(150px,calc(100cqh - var(--fixed,304px)))}
+}
+#right.tight .block{padding-block:9px}
+#right.tight .fieldLabel{padding:5px 0 3px}
+#right.tight .box{min-height:37px;font-size:13px;padding-block:6px;line-height:1.55}
+#right.tight .fx .box{max-height:136px}
+#shade{position:fixed;inset:0;background:#010612a3;z-index:4}
+#popup,dialog{border:1px solid #354753;background:#151f2a;color:var(--fg);border-radius:10px;box-shadow:0 16px 48px #02070e99;padding:6px}
+#popup{position:fixed;z-index:7;min-width:166px;max-width:min(360px,calc(100vw - 12px));max-height:75vh;overflow:auto}
+#popup button{width:100%;padding:10px;display:flex;justify-content:flex-start;gap:11px}
+#popup button .truncate{flex:1;text-align:left}
+#popup hr{border:0;border-top:1px solid var(--line);margin:5px}
+#popup small{margin-left:auto;color:var(--dim)}
+dialog{width:min(470px,94vw);padding:0;max-height:89vh;overflow:hidden}
+dialog::backdrop{background:#030914bc;backdrop-filter:blur(4px)}
+dialog.big{width:min(800px,95vw)}
+dialog[open]{display:flex;flex-direction:column}
+.modalHead,.foot{padding:15px 22px;border-bottom:1px solid var(--line);gap:10px;flex:none}
+.foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
+.modalBody{overflow:auto;padding:20px 23px}
+.modalBody .fieldLabel:first-child{padding-top:0}
+.modalBody p{line-height:1.9;color:#c2d2db;margin:4px 0 10px;overflow-wrap:anywhere}
+.modalBody h3{font-size:15px;margin:15px 0 5px}
+.modalBody .pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.95 'Microsoft YaHei',sans-serif;color:#d1e0e6}
+.modalBody .box{max-height:none}
+.modalBody .long{height:48vh}
+.modalBody .noteArea{height:160px}
+.modalBody .hint{font-size:13px;color:#91a6b7}
+.modalBody .scriptSource{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:3;font:14px/1.7 var(--mono);color:#cfe2e3}
+.localeBox{border:1px solid #304952;background:#101c25;padding:14px;border-radius:6px;margin:16px 0}
+.localeBox b{color:var(--green);font-weight:500}
+.localeBox .warn{color:var(--gold)}
+.localeBox button{gap:5px;font-size:13px;padding:7px 11px}
+.modalBody .err{color:#ffad8d;font-size:13px;margin-top:7px}
+dialog.draftDialog{width:min(680px,95vw)}
+.draftBar,.draftRow,.draftActions,.draftMeta>div,.draftEmpty{display:flex;align-items:center;gap:10px}
+.draftBar,.draftRow{justify-content:space-between}
+.draftBar strong{font-size:15px;font-weight:500}
+#draftCount{color:#8db6ba;margin-left:5px;font:13px var(--mono)}
+.draftDialog .outline{height:32px;font-size:13px;padding:0 12px}
+.draftBar button{color:var(--green)}
+.draftBar .ico{width:15px}
+#draftList{margin-top:14px}
+#draftFeedback{color:var(--green);font-size:13px}
+.draftRow{padding:13px 4px;border-top:1px solid var(--line)}
+.draftMeta{min-width:0;display:grid;gap:3px}
+.draftMeta time{font:13px var(--mono);color:#8fbcbb}
+.draftMeta small{font-size:11px;color:#91aabd;line-height:18px;border-radius:4px;padding:0 6px;background:#20303f}
+.draftMeta strong{font-weight:500;font-size:15px;color:#ebf3f7}
+.draftMeta span{font-size:13px;color:#9cafbe}
+.draftActions{gap:6px;flex:none}
+.draftActions .outline{background:#193737;border-color:#365f57;color:#8feacc}
+.draftActions .outline:hover{background:#254e48}
+.draftPreview{border:1px solid #305054;border-radius:6px;background:#101e26;padding:15px;margin:12px 0;color:#a6e6d6;overflow-wrap:anywhere}
+.modalBody .draftPreview p{margin:8px 0 0;font-size:14px;white-space:pre-line;line-height:1.7}
+.draftEmpty{flex-direction:column;padding:32px 0;color:var(--soft);font-size:13px;text-align:center}
+.draftEmpty .ico{width:29px;height:29px;color:#81cebd}
+.draftEmpty b{font-weight:500;color:var(--fg);font-size:16px}
+.modalBody .draftNote{border-top:1px solid var(--line);padding-top:13px;margin:0}
+#m_artNote{height:116px}
+#toast{position:fixed;bottom:75px;left:50%;transform:translate(-50%,12px);pointer-events:none;border:1px solid #3a5958;padding:10px 20px;background:#152f32;color:#cdf9ec;opacity:0;border-radius:7px;z-index:10;transition:.16s;box-shadow:0 4px 25px #0008;white-space:nowrap}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.wide main{grid-template-columns:1fr}
+.wide aside{display:none}
+.wide #window{width:min(100%,700px)}
+.wide #window.talk{width:min(100%,974px)}
+@media(min-height:841px) and (max-height:935px){
+ .block{padding-block:10px}
+ .block .fieldLabel{padding:7px 0 3px}
+ .block .box{min-height:42px}
+}
+@media(min-height:1020px){
+ .block{padding-block:16px}
+ .block .box{min-height:56px}
+ .block .fieldLabel{padding:10px 0 5px}
+ .fieldLabel{padding:18px 0 8px;font-size:14px}
+ .box{min-height:64px;font-size:14px}
+ .navItem{height:40px}
+ .bodyText,.readText{line-height:1.82}
+}
+@media(max-height:840px){
+ :root{--head:56px}
+ #bar{height:58px}
+ #desk{padding-block:4px}
+ nav{padding:12px 16px 17px}
+ .gameTitle{height:47px}
+ .gameMain{padding-block:9px 12px}
+ .block{padding-block:12px}
+ .fieldLabel{padding:9px 0 5px}
+ .box{min-height:44px;padding:7px 10px;line-height:1.55}
+ .sHead{padding-top:13px}
+ .many:not(.talk) .picture.illustrated{max-height:clamp(103px,22cqh,166px)}
+ .many:not(.talk):has(.choice:nth-child(7)) .picture.illustrated{max-height:clamp(96px,17cqh,130px)}
+}
+@media(max-height:730px){
+ .block{padding-block:10px}
+ .fieldLabel{padding-top:7px}
+ .box{font-size:13px;min-height:38px}
+ nav{padding:7px 16px}
+ #bar{height:51px}
+ .gameTitle{height:43px}
+ .picture{aspect-ratio:3.35}
+ #right.tight .block{padding-block:7px}
+ #right.tight .fieldLabel{padding:4px 0 2px}
+ #right.tight .box{min-height:34px;padding-block:5px}
+}
+@media(max-width:1150px){
+ #top .outline,#top .primary{padding-inline:11px;gap:6px}
+ :root{--left:228px;--right:280px;--gutter:14px}
+ .block .row{gap:4px}
+ .block .row .tool{width:19px}
+ .block .row .space{min-width:0}
+ #top{padding:0 14px;gap:6px}
+ .navItem{padding-left:12px;gap:6px;font-size:13px}
+ #window{--pad:12px}
+ .identity{margin-right:7px}
+ .sHead{padding-inline:12px}
+ .switch button{padding-inline:9px}
+ .talk .lower{display:block}
+ .talk .buttons{margin-top:10px}
+}
+@media(max-width:970px){
+ :root{--head:55px}
+ main{grid-template-columns:minmax(0,1fr) var(--right)}
+ #left{display:none}
+ #left.open,#right.open{display:flex;position:fixed;top:0;bottom:0;left:0;width:min(320px,92vw);z-index:6}
+ .mobile[data-act=left]{display:inline-flex}
+ .middle,#project .ico:first-child{display:none}
+ #status{display:none}
+ #project{max-width:29vw;font-size:13px}
+ .identity strong{font-size:16px}
+ #window{width:min(100%,568px)}
+}
+@media(max-width:890px){
+ #top .outline span{display:none}
+}
+@media(max-width:760px){
+ main{display:flex}
+ #stage{flex:1}
+ #right{display:none}
+ #right.open{display:block;right:0;left:auto}
+ .mobile[data-act=right]{display:inline-flex}
+ .identity strong,.identity+.rule,#top .outline span,#top .primary span,#top .primary .ico:last-child{display:none}
+ #top .outline,#top .primary{padding:0 9px;margin-left:0}
+ #top{gap:4px;padding:0 10px}
+ #project{max-width:42vw;padding:4px}
+ #bar{gap:7px;height:57px;padding-inline:9px}
+ #bar [data-act=preview]{font-size:0;gap:0;padding:7px}
+ .switch button{font-size:12px;padding-inline:8px}
+ #desk{padding:4px 10px}
+ .gameTitle input{font-size:19px}
+ .readText,.bodyText{font-size:14px;padding:10px}
+ .gameTitle{gap:6px}
+ .gameTitle .eid{font-size:12px}
+ nav{gap:4px}
+ .artNote{padding:9px 11px;font-size:13px}
+ .talk .unillustrated .speak{padding:3px 6px}
+}
+@media(max-width:460px){
+ .draftDialog .modalBody{padding:14px}
+ .draftMeta time{font-size:11px}
+ .draftMeta>div{flex-wrap:wrap;gap:5px}
+ .draftActions{gap:1px}
+ .draftRow{padding-inline:0;gap:5px}
+ .draftDialog .draftActions .outline{padding-inline:9px}
+ #top .outline,#top .primary{padding-inline:6px}
+ #top{gap:2px;padding-inline:6px}
+ .switch .ico,[data-act=wide]{display:none}
+ .mark{width:29px}
+ #top .tool{width:26px}
+ #window{--pad:10px}
+ .portraitField{gap:5px;padding-inline:7px}
+ .portraitField .ico{display:none}
+ .portraitField input{padding-inline:6px}
+ .portraitField small:not(.unknown){display:none}
+ .speak input{width:96px}
+}
+
+
+/* 嵌套效果与结构树 */
+.fieldLabel .branchWide,.drillHead .branchWide{opacity:1;flex:none;padding:3px;gap:4px;font-size:12px;color:#92d6c4}
+.fieldLabel:has(.branchWide) .jumpLink{min-width:0}
+.branchWide .ico,.fieldLabel .branchWide .ico{width:16px;height:16px;color:#86c7bb}
+[data-kind]{--tone:#76d9bc}
+[data-kind^=random],[data-kind=weight]{--tone:#edbf78}
+[data-kind=always]{--tone:#8db8e0}
+[data-kind=else],[data-kind=else_if]{--tone:#a1afd9}
+.branch[data-kind]{border-left:2px solid color-mix(in srgb,var(--tone) 58%,#122330)}
+.branch[data-kind]>.branchHead b{color:var(--tone)}
+.nestedList{margin-left:3px;padding-left:6px;border-left:1px solid #42655f}
+.nestedList .branch{background:#0e1922;margin-left:0}
+.nestedList .branchBody{padding-inline:5px}
+.branchTools{flex-wrap:wrap;gap:4px}
+.branchTools .space{min-width:0}
+.branchTools .ico,.drillHead .ico,.crumbs .ico{height:14px;width:14px}
+.nestedTools{margin:6px 0 0;justify-content:flex-end}
+.nestedTools .deeper{color:#f0cb92}
+.nestedTools .branchAdd{background:transparent;border:0}
+.weightHead{gap:4px}
+.weightHead b{font:14px var(--mono);color:var(--gold)}
+.weightHead .numeric{flex:1}
+.drillHead{position:sticky;top:0;background:#131f2af5;border-bottom:1px solid var(--line);gap:3px;padding:10px 7px;z-index:2}
+.crumbs{display:flex;align-items:center;overflow:auto;min-width:0;gap:3px;flex:1}
+.crumbs button{flex:none;color:#9bafbc;font-size:13px;padding:6px 4px}
+.crumbs button[aria-current]{color:var(--green)}
+.crumbs .ico{color:#567083}
+.nodeTitle{gap:8px;margin-bottom:14px}
+.nodeTitle code{font:12px var(--mono);color:#829aac}
+.drilled .nodeTitle{flex-wrap:wrap}
+.drilled .nodeTitle code{display:none}
+.drillHead .crumbs{flex-wrap:wrap;column-gap:0;row-gap:0;max-height:90px}
+.drillHead .crumbs button{font-size:12px;padding:4px 2px}
+#treeEditor{position:fixed;inset:0;background:#030810bf;z-index:6;display:grid;place-items:center;backdrop-filter:blur(5px)}
+.treePanel{width:min(1120px,94vw);height:min(784px,90vh);background:#101924;border-radius:12px;border:1px solid #415663;box-shadow:0 26px 90px #000a;display:flex;flex-direction:column;overflow:hidden}
+.treeBar{padding:15px 22px;gap:10px;border-bottom:1px solid #344451;background:#18242f}
+.treeBar h2{flex:none;letter-spacing:1px}
+.treeBar>span{color:var(--soft);padding-left:10px}
+.treeBar>.ico,.treeRoot>.ico{color:var(--green)}
+.treeBar>.primary{margin-left:6px}
+.treePanes{display:grid;grid-template-columns:36% minmax(0,1fr);flex:1;min-height:0}
+.treeLeft{display:flex;min-height:0;flex-direction:column;background:#0d1620;border-right:1px solid var(--line)}
+.treeLabel{padding:14px 15px 10px 21px;color:#a8bdcc}
+.treeLabel strong,.nodeSub strong{font-weight:500}
+.treeLabel .ico,.twigRow .ico,.nodeChild .ico{height:15px;width:15px}
+#effectTree{padding:0 12px 18px;overflow:auto;flex:1}
+.treeRoot{padding:12px 10px;width:100%;justify-content:start}
+.twigs{margin-left:14px;padding-left:7px;border-left:1px solid #34424f}
+.twigRow{display:flex;align-items:center;border-radius:5px;margin:3px 0;min-width:145px}
+.twigRow:hover{background:#182533}
+.twigRow.selected,.treeRoot.selected{background:#193b3b;box-shadow:inset 0 0 0 1px #346561}
+.twigRow>button:first-child,.twigRow i{flex:none;width:26px;padding:9px 0;color:#91a9bb}
+.twigRow i:after{content:'';display:block;background:var(--tone);width:5px;height:5px;border-radius:50%;margin:auto}
+.twigRow>button:last-child{flex:1;align-items:start;flex-direction:column;gap:3px;padding:8px 8px 8px 2px;text-align:left;background:none}
+.twigRow span,.nodeChild span{color:var(--tone)}
+.twigRow small,.nodeChild small{color:#9eafbf;font-size:13px;max-width:100%;line-height:1.5}
+.treeRight{padding:18px clamp(16px,2.5vw,36px) 32px;overflow:auto}
+.treeRight .crumbs{margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.treeRight .nodeTitle h2{font-size:19px}
+.treeRight .branchInput{flex-direction:column;gap:8px;align-items:stretch;margin:11px 0}
+.treeRight .branchInput span{font-size:14px}
+.treeRight .box{font-size:15px;min-height:82px;max-height:none;line-height:1.75;padding:12px 14px;resize:vertical}
+.treeRight .branchInput .jumpLink{position:absolute;top:7px;right:0;left:auto;max-width:45%;font-size:13px}
+.treeRight .numeric{flex-direction:row;align-items:center;gap:16px}
+.treeRight .numeric span{padding:0}
+.treeRight .numeric input{width:118px}
+.nodeSub{border-top:1px solid var(--line);margin:24px 0 12px;padding-top:18px;gap:8px;color:#cbd9e5}
+.nodeSub small{font:13px var(--mono);color:#8ea3b4}
+.nodeSub button{width:auto;padding:5px 9px;font-size:13px;border-radius:5px;border:1px solid #33544f;background:#172d30}
+.nodeChild{display:flex;gap:4px;align-items:center;border:1px solid #2d3e4b;border-left:2px solid var(--tone);background:#15212d;border-radius:5px;margin:8px 0;padding-right:6px}
+.nodeChild>button:first-child{flex:1;justify-content:start;gap:12px;padding:14px}
+.nodeChild small{flex:1;text-align:left}
+@media(max-width:740px){
+ .treePanel{width:100vw;height:100dvh;border-radius:0}
+ .treeBar{padding:8px;gap:4px}
+ .treeBar h2{font-size:14px}
+ .treeBar>span{display:none}
+ .treePanes{grid-template-columns:minmax(0,1fr);grid-template-rows:32% minmax(0,1fr)}
+ .treeLeft{border-bottom:1px solid var(--edge)}
+ .treeLabel{padding:3px 10px}
+ .treeRight{padding:8px 14px 18px}
+ .treeRight .crumbs{padding-bottom:6px;margin-bottom:12px}
+ .treeRight .nodeTitle{flex-wrap:wrap}
+ .treeRight .nodeTitle h2{font-size:16px}
+ .treeRight .nodeTitle code{display:none}
+ .twigRow>button:last-child{align-items:center;flex-direction:row;gap:8px}
+ .twigRow small{flex:1}
+ .treeRight .box{font-size:14px;min-height:62px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs><!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<symbol id="ico-Shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+<symbol id="ico-History" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="ico-Save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+<symbol id="ico-RefreshCw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="ico-FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="ico-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="ico-CloudCheck" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18"/><path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327"/></symbol>
+<symbol id="ico-CloudOff" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/></symbol>
+<symbol id="ico-Cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="ico-Undo2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+<symbol id="ico-Redo2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+<symbol id="ico-Upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+<symbol id="ico-Download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="ico-ListTree" viewBox="0 0 24 24"><path d="M8 5h13"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="M3 10a2 2 0 0 0 2 2h3"/><path d="M3 5v12a2 2 0 0 0 2 2h3"/></symbol>
+<symbol id="ico-ChevronsDownUp" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></symbol>
+<symbol id="ico-ChevronsUpDown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="ico-Plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="ico-Search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="ico-BookOpen" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="ico-CircleHelp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="ico-PanelTop" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></symbol>
+<symbol id="ico-MessagesSquare" viewBox="0 0 24 24"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></symbol>
+<symbol id="ico-Eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ico-Maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="ico-Minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="ico-SlidersHorizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+<symbol id="ico-ChevronLeft" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="ico-ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="ico-ChevronUp" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="ico-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="ico-FileText" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="ico-Image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="ico-ImageOff" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"/><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/><line x1="13.5" x2="6" y1="13.5" y2="21"/><line x1="18" x2="21" y1="12" y2="15"/><path d="M3.59 3.59A1.99 1.99 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59"/><path d="M21 15V5a2 2 0 0 0-2-2H9"/></symbol>
+<symbol id="ico-NotebookPen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol>
+<symbol id="ico-Ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="ico-PencilLine" viewBox="0 0 24 24"><path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+<symbol id="ico-Zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="ico-ListFilter" viewBox="0 0 24 24"><path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/></symbol>
+<symbol id="ico-Expand" viewBox="0 0 24 24"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/></symbol>
+<symbol id="ico-ArrowUpRight" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="ico-Copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="ico-ArrowUp" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="ico-ArrowDown" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+<symbol id="ico-Trash2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="ico-FilePlus2" viewBox="0 0 24 24"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14 19h6"/><path d="M17 16v6"/></symbol>
+<symbol id="ico-RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="ico-FileDown" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+<symbol id="ico-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="ico-UserRound" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+<symbol id="ico-brand" viewBox="0 0 48 48">
+ <g stroke="currentColor" stroke-width="1.4" fill="none"><circle cx="24" cy="24" r="16" stroke-dasharray="19 6" transform="rotate(12 24 24)"/><path d="m6 6 18 12L42 6 30 24l12 18-18-12L6 42l12-18Z" opacity=".65"/></g>
+ <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M24 0 29 19 48 24 29 29 24 48 19 29 0 24 19 19Z M24 17 20 24 24 31 28 24Z"/>
+</symbol></defs></svg>
+<header id="top">
+ <div class="identity"><svg aria-hidden="true" class="mark"><use href="#ico-brand"/></svg><strong>群星事件工坊</strong></div>
+ <i class="rule"></i>
+ <button id="project" data-act="project" title="剧本管理"><i data-icon="FolderOpen"></i><span></span><i data-icon="ChevronDown"></i></button>
+ <div class="space"></div>
+ <span id="status" aria-live="polite"></span>
+ <i class="rule middle"></i>
+ <button data-act="undo" class="tool" title="撤销 (Ctrl+Z)"><i data-icon="Undo2"></i></button>
+ <button data-act="redo" class="tool" title="重做 (Ctrl+Y)"><i data-icon="Redo2"></i></button>
+ <button data-act="import" class="outline" title="打开 MD 或只读导入 TXT，可同时选择本地化 YML"><i data-icon="FolderOpen"></i><span>打开文件</span></button>
+ <button data-act="refresh" class="outline refreshFile" aria-label="更新" title="重新读取磁盘上的最新版本"><i data-icon="RefreshCw"></i><span>更新</span></button>
+ <button data-act="save" class="outline saveFile" title="保存 MD（Ctrl + S）" aria-label="保存"><i data-icon="Save"></i><span>保存</span></button>
+ <button data-act="export" class="primary"><i data-icon="Download"></i><span>导出剧本</span><i data-icon="ChevronDown"></i></button>
+</header>
+<main>
+ <aside id="left">
+  <section class="sHead">
+   <div class="row"><i data-icon="ListTree"></i><h2>事件列表</h2><small id="total"></small><div class="space"></div>
+    <button class="tool" data-act="fold" title="折叠或展开全部章节"><i data-icon="ChevronsDownUp"></i></button>
+    <button class="tool plus" data-act="create" title="新增事件"><i data-icon="Plus"></i></button></div>
+   <div class="search"><i data-icon="Search"></i><input id="search" placeholder="搜索标题、编号或正文" aria-label="搜索事件"><button data-act="clear" title="清除搜索"><kbd>/</kbd></button></div>
+  </section>
+  <div id="tree"></div>
+  <button id="drafts" data-act="drafts" aria-label="读取草稿"><i data-icon="History"></i><span>读取草稿</span><small id="draftTime">每分钟备份</small><i data-icon="ChevronRight"></i></button>
+  <div id="refs"><button data-act="reference"><i data-icon="BookOpen"></i>剧本资料</button><i class="rule"></i><button data-act="help"><i data-icon="CircleHelp"></i>导入规范</button></div>
+ </aside>
+ <div id="stage">
+  <canvas id="stars"></canvas>
+  <div id="bar" class="row">
+   <button class="tool mobile" data-act="left" title="事件列表"><i data-icon="ListTree"></i></button>
+   <div class="switch"><button data-act="normal"><i data-icon="PanelTop"></i>普通事件</button><button data-act="dialogue"><i data-icon="MessagesSquare"></i>对话事件</button></div>
+   <div class="space"></div>
+   <button data-act="preview" title="预览当前事件"><i data-icon="Eye"></i>预览</button>
+   <button data-act="wide" class="tool" title="专注编辑"><i data-icon="Maximize"></i></button>
+   <button data-act="right" class="tool mobile" title="条件与效果"><i data-icon="SlidersHorizontal"></i></button>
+  </div>
+  <div id="desk"><article id="window"></article></div>
+  <nav><button data-act="prev" class="outline" title="Alt + ←"><i data-icon="ChevronLeft"></i>上一个</button>
+   <button data-act="jump" id="position" title="跳转事件"></button>
+   <button data-act="next" class="outline" title="Alt + →">下一个<i data-icon="ChevronRight"></i></button></nav>
+ </div>
+ <aside id="right"></aside>
+</main>
+<div id="shade" hidden></div>
+<div id="treeEditor" role="dialog" aria-modal="true" aria-label="效果编辑器" hidden></div>
+<div id="popup" hidden></div>
+<dialog id="modal"></dialog>
+<input type="file" accept=".txt,.md,.markdown,.yml,.yaml,text/plain,text/markdown" id="file" multiple hidden>
+<div id="toast" role="status"></div>
+<noscript>请在浏览器中开启 JavaScript。</noscript>
+<script>
+'use strict'
+const DATA={"pictures":{},"portraits":{},"portraitIds":{},"guide":"# 群星事件工坊 · 导入规范\n\n点击「打开文件」或把文件拖入网页，核对数量后载入。每次打开一份 UTF-8 文本，支持群星事件脚本 .txt 和工坊剧本 .md、.txt。载入会替换当前草稿，确认前可以先导出备份。所有文件均在本机读取。\n\n## 读取浏览器草稿\n\n点左侧事件列表底部的「读取草稿」，也可以点顶部剧本名后选择「读取草稿」。列表按备份时间从新到旧排列。点「读取」可预览备份时所在的事件，确认后会回到当时的事件、描述和选项。下载图标可以直接把任一份备份下载为 MD，不用替换当前内容。\n\n- 编辑时会暂存当前稿，重新打开网页可继续编辑。网页打开期间，每分钟检查一次，有改动才备份。点「立即备份」可提前保存一份。连续相同的内容只保留一份。\n- 切换剧本、从磁盘更新或读取历史草稿前，有改动的当前稿也会备份。所有剧本合计最多保留最近 10 份，新增第 11 份时自动移除最早的一份。\n- 读取备份后会以独立草稿打开，不关联原文件。需要写入磁盘时点「保存」，选择 MD 文件。\n- 备份保存在当前浏览器的本地存储中。更换设备、浏览器、用户配置或清理站点数据前，请把重要备份下载为 MD。隐私浏览窗口关闭后备份可能丢失。旧版仅有最近暂存的内容，更早已被覆盖的版本无法找回。\n\n## 从磁盘更新\n\n在其他编辑器中修改并保存原文件后，回到网页，点「打开文件」和「保存」之间的「更新」。网页会重新读取原文件，按编号尽量保留当前事件和选项。若当前事件已被删除，工坊会显示相邻事件。文件无法读取或格式有误时，当前网页内容保持不变。\n\n若网页中有未保存的修改，可取消更新，或先下载当前稿，再确认读取磁盘版本。更新不会合并两份修改，也不会写入任何文件。\n\n导入群星 TXT 时附带的 YML 会一起重读。用「保存」把 TXT 的内容存成 MD 后，「更新」仍读取原 TXT 和 YML，「保存」只写入已选的 MD。用「另存为 MD」切换到新文件后，更新和保存都以新 MD 为准。可将鼠标停在两个按钮上查看各自的文件名。\n\n建议用桌面版 Edge 或 Chrome 的「打开文件」选择文件。如果浏览器没有保留文件读取权限，更新时可能需要重新授权或再次选择文件。\n\n## 保存为 MD\n\n网页只在点击「保存」、使用 Ctrl + S 或主动另存时写入 MD 文件。编辑时自动暂存浏览器草稿，切换事件、刷新和关闭页面都不会写入原文件。\n\n- 用「打开文件」选择工坊 .md 剧本后，点「保存」更新这份 MD。第一次写入时，请在浏览器提示中允许编辑。\n- TXT 和 YML 始终只读，包括群星原生事件脚本和工坊 TXT 剧本。打开 TXT 后首次保存会让你选一个 .md 文件。之后点击「保存」只更新选中的 MD。内置剧本和新建剧本也采用这个流程。\n- Ctrl + Shift + S 另存为 MD 并切换到新文件。「导出剧本 → 下载 MD 副本」仅下载独立副本，保持当前保存位置不变。\n\n建议用桌面版 Edge 或 Chrome 打开。把鼠标放在保存按钮上可查看目标文件名。不支持直接写入的浏览器会下载 MD 副本。文件被其他程序改动时，工坊会阻止覆盖，允许另存为其他 MD 文件。\n\n## 打开群星 events 目录的 .txt\n\n可选择游戏或模组 events 目录下的事件 TXT。文件内最外层的 country_event、ship_event、situation_event 等定义按原顺序显示，按事件编号的前缀分章。效果中调用的其他事件只作为跳转目标。hide_window = yes 的隐藏事件也会列出，缺少标题时优先采用紧邻的脚本注释作为列表标题。\n\n网页不包含游戏本地化文本。可在确认载入前点击「添加本地化 .yml」，选择 localisation/simp_chinese 下的文件，可多选。也可以将一份 TXT 和多份 YML 一起拖入。后加入的同名键覆盖前面的译文，只对这次导入生效。无法匹配时原样保留键名。像 [Root.GetName] 这样依赖存档的内容保留给游戏处理。\n\ntitle、desc、option.name 分别对应标题、正文和选项。diplomatic = yes 使用对话窗口，title 作为说话人，非空的 diplomatic_title 作为窗口标题。对话事件中的 picture_event_data.portrait 会填入“人物肖像”。图片资源名和房间标识保留在事件备注中。没有可用图片时可点击「无插图」填写描述。\n\n每个 desc 按脚本顺序读取。desc 内的 trigger 或 exclusive_trigger 会填入「描述条件」，同一个 desc 里并列的多个 text 共用该条件，随机显示一条。示例 M02 中，描述 C 和 D 共用一个条件。\n\ntrigger 内用 if、else_if、else 或 switch 选择整段正文时，工坊会拆开能单独显示的分支。复杂拼接仍保留为一段，〔〕标出内部判断，text = newline 保留为换行。标题和选项中的条件文本仍按原来的行内方式显示。\n\n旧版工坊合并成一段的【正文】默认保留。若还带有【原始脚本】，点描述栏「… → 拆分旧版描述」。工坊用原始键名核对旧正文，逐字一致才拆分当前事件，其他字段不变。若已改写正文或使用了外部译文，可手动拆分，或先备份再重新导入 TXT 和 YML。\n\n事件 trigger 和 pre_triggers 放进「事件触发条件」。option 内的 trigger 和 exclusive_trigger 放进「选项条件」，allow 放进「允许条件」。immediate、选项动作和 after 各自进入对应效果栏。导入原生 TXT 时，工坊会逐层拆开 if、else_if、else、random 和常见的 random_list，包括权重候选项里的判断。特殊作用域、复杂概率表达式等无法可靠拆分的内容仍在效果文字中，可对照原始脚本核实。旧稿中已写成自然语言的效果会原样保留。\n\n例如，下面这份脚本可直接存成 .txt 打开。\n\nnamespace = relay_demo\ncountry_event = {\n    id = relay_demo.1\n    title = relay_demo.1.name\n    desc = relay_demo.1.desc\n    is_triggered_only = yes\n    trigger = { is_ai = no }\n    immediate = { set_country_flag = station_found }\n    option = {\n        name = relay_demo.1.a\n        trigger = { has_country_flag = station_found }\n        allow = { resource_stockpile_compare = { resource = energy value >= 50 } }\n        add_resource = { energy = -50 }\n        set_country_flag = station_repaired\n    }\n    option = { name = relay_demo.1.b }\n    after = {\n        if = {\n            limit = { has_country_flag = station_repaired }\n            add_resource = { minerals = 100 }\n        }\n        remove_country_flag = station_found\n    }\n}\n\n对应的 relay_demo_l_simp_chinese.yml 可单独保存为带 BOM 的 UTF-8 文件。\n\nl_simp_chinese:\n relay_demo.1.name:0 \"中继站信号\"\n relay_demo.1.desc:0 \"边境的旧中继站发来断断续续的呼叫。\"\n relay_demo.1.a:0 \"抢修中继站。\"\n relay_demo.1.b:0 \"记录坐标，暂时撤离。\"\n\n点事件编号旁的文件图标可核对导入时的原始定义。保存为 MD 后，这份只读快照保存在【原始脚本】中，可随可编辑剧本再次导入。网页会解析同文件的 base，未收录的外部引用、特殊指令和运行时变量请对照原始脚本。中文条件与效果供编辑和核对，保存的 .md 不能直接替换游戏里的 events 文件。\n\n## 新建工坊剧本\n\n新剧本可用 .md 或 .txt，两者共用下方写法。\n\n## 最小示例\n\n# 剧本名\n## 01 章节名\n### M01 事件标题\n【正文】\n第一段正文。\n\n第二段正文。\n【选项 A】继续。\n【选项效果】打开下一封来信。\n\n## 标题与字段\n\n请从行首写一个 #、两个 ##、三个 ###，依次表示整份剧本、章节、事件。井号后留一个空格。事件编号与标题之间也留一个空格。编号在整份剧本中唯一，可使用字母、数字、汉字、点、间隔号、横线与下划线，例如 M02a、E14·02 或 relay_demo.1。\n\n每个字段另起一行，使用中文方头括号。除类型、说话人和人物肖像外，内容可以接着写多行。允许留空或省略字段。\n\n【类型】填普通事件或对话事件，默认普通事件。\n【配图】不含内置图片。可填写图片标识，导入后将作为配图说明显示。\n【配图说明】只有画面构想时，将描述原文写在这里。点击事件窗中的“无插图”或已有说明可以直接写入和修改，支持多行。清空后恢复“无插图”提示。提示文字不会写入说明。\n【说话人】对话窗的发言人，例如站长。\n【人物肖像】可选。填写角色名或肖像 ID，随 MD 保存，网页不提供立绘预览。\n【条件】事件何时触发。\n【立刻效果】窗口出现时执行什么。\n【正文】叙事或对白。在普通事件中，“人物名：台词”会高亮发言人。\n\n## 多条描述与随机文本\n\n只有一条无条件正文时，仍用【正文】。下面的例子有四条描述和一个选项，可存为 MD 或 TXT 打开。\n\n# 南站\n## 01 来信\n### M01 站台\n【条件】南站已通电。\n【描述 A】\n第一班车刚刚进站。\n【描述条件】首次抵达南站。\n【描述 B】\n站长把停运通知贴在了候车室门口。\n【描述条件】再次抵达南站，山口封闭。\n【描述 C】\n站长正在向旅客分发车票。\n【描述条件】再次抵达南站，山口通行。\n【随机描述 D】\n汽笛响了。站长朝我们挥了挥手。\n【选项 A】去站台看看。\n\n【描述 A】开始一条独立描述。【描述条件】紧跟正文，只控制这条描述的显示，留空表示不限条件。可以写多行中文或脚本说明。事件本身的【条件】和各选项的条件保持独立。\n\n【随机描述 D】把 D 加进前一条描述所在的随机组。上例中 C、D 共用一个条件，满足时随机显示 C 或 D。要继续加一条，接着写【随机描述 E】。要开始下一组，写【描述 E】。同组只填一次条件。描述字母按出现顺序从 A、B、C 写到 Z，之后用 AA、AB 等。选项另行编号。\n\n在正文上方点字母切换，点「＋」新增独立描述，点「＋ 随机文本」给当前组增加一条。金色字母表示同组随机。在右侧栏顶部的「描述条件」里改写条件，点输入框右侧的展开按钮可大窗编辑。通过正文上方的「…」还能复制或删除描述、把一条随机文本拆成独立描述，或把条件相同的独立描述并入上一组。删除或拆分后字母会按顺序重排。\n\n预览时先选好一组，进入预览会在这一组里随机抽取。点「随机」换看同组其他文本，也可直接点字母指定。工坊不会读取存档判断条件。搜索能匹配各条描述及其条件，点击结果会定位到匹配的第一条。\n\n## 选项与后续\n\n每个选项用【选项 A】开始，将 A 换成同一事件内唯一的编号，例如 B 或 M01-1。网页依次用 A、B、C 标记按钮，原编号可在选项菜单查看和修改。后面三个字段只属于紧邻的上一个选项。\n\n【选项条件】满足才显示这个按钮，留空表示始终显示。\n【选项允许条件】显示后满足什么要求才可选择，留空表示始终允许。\n【选项效果】选中后执行什么。\n\n最后是整个事件共用的字段。\n\n【后续效果】选项结算后，事件的 after 块直接执行的动作，可以写延时和跳转。需要判断时，点「添加分支」，把条件和对应动作写在分支里。下一事件自身的触发要求写入下一事件的【条件】。\n\n例如，选择后无条件在三天后触发 M02，只填【后续效果】三天后触发 M02。\n如果只有列车已发车时才安排来信，则写一个条件分支。\n\n【后续效果分支】条件执行\n【分支条件】列车已经发车。\n【分支效果】三天后触发 M02。\n【备注】美术、音效、分镜和设计说明。\n【附录】整份剧本共用的资料，只能写一次并放在全稿末尾。\n\n内容行要以 # 加空格、【 或反斜杠开头时，在前面再加一个反斜杠。例如写成 \\【实际权力】将显示为【实际权力】。网页导出时会自动处理这些符号。\n\n## 右侧栏\n\n各组可以单独收起。第一组和第三组的下拉菜单分别选择描述、选项。比如选中描述 C 和选项 B，改看描述 D 时，第三组仍显示选项 B 的内容。\n\n1. 描述条件。选中一条描述，正文和条件同步切换。若标有「C–D 共用」，修改该条件会同时影响 C 和 D，各自的正文仍可单独改写。\n2. 共用条件与效果。填写整个事件的触发条件和打开窗口时的立刻效果。\n3. 选项条件与效果。选中一个选项，填写它的显示条件、允许选择的条件及选中后的效果。\n4. 接续效果。默认直接执行后续效果。添加分支后，前面的共用效果仍会先执行一次。\n\n## 效果分支\n\n点顶部剧本名，选「载入效果分支示例」。确认前可以先下载当前稿。选中 M01 的选项 A，点共用效果右边的「效果树」，展开「条件执行 → 权重随机 → 候选 A」。选中候选 A 可以改权重和巡诊结果，再点下一层的「条件执行」就能改退烧药的判断。选项 B 演示简单的权重随机，M02 演示按概率执行。\n\n只有一个效果时，直接写在原来的效果栏中。需要按情况分别处理时，在「立刻效果」「选项效果」或「后续效果」旁点「＋ 添加分支」。前面的共用效果先执行一次，其余按编号从上到下排列。若某个动作要在判断之后执行，添加「无条件执行」并排在判断之后。\n\n- 条件执行（if）。独立判断。连续两条「条件执行」可以同时满足。\n- 否则如果（else_if）。前面的同组判断都没满足，才判断这一条。\n- 否则（else）。前面的同组判断都没满足时执行，结束这组判断。\n- 概率执行（random）。概率填写百分数，例如 25 表示 25%。\n- 权重随机（random_list）。在同一分支内添加候选项。每项可以填写权重、参与条件和效果。例如两项的权重为 3 和 1，都能参与且无其他修正时，抽中的概率分别为 75% 和 25%。\n- 无条件执行。按所在位置执行，不依赖其他分支的判断。\n\n点分支标题折叠或展开，点「全部展开」核对同一层的条件和效果。点「…」可以复制、移动、插入或删除分支。复制和移动会带上全部下级内容。互斥判断可整组操作，组内可以交换判断顺序，也可以复制一条判断为「否则如果」。「否则」始终排在本组最后。选项下的共用效果和分支都只属于当前选项。\n\n### 嵌套效果\n\n在普通分支或权重候选项内点「＋ 添加子分支」。上级效果先执行，下级分支再按顺序处理。比如只有医生随车才抽取巡诊结果，也只有抽到孩子发烧时才判断有没有退烧药。\n\n- 侧栏直接显示两层。点「进入编辑」或分支右边的箭头进入下一级。点顶部路径返回对应层，按 Esc 返回上一级。\n- 点效果栏右侧的树形图标打开宽屏编辑器。选择左边的分支或候选项，在右边修改类型、条件、效果、概率或权重。点「共用效果」可改最先执行的动作或添加顶层分支。窄屏时结构树在上，编辑区在下。\n- 改动即时生效。点「完成」或按 Esc 返回侧栏。Ctrl + Z 撤销，Ctrl + Y 重做，Ctrl + S 保存。\n\n在 MD 或工坊 TXT 中，每个【子分支】都要用独占一行的【子分支结束】配对。结束一条后回到它的上级。权重随机的子分支属于最近一条【分支权重】。最多支持 64 层分支。以下是一个带两层判断的例子。\n\n【选项效果分支】条件执行\n【分支条件】车上有随行医生。\n【分支效果】开设临时诊室。\n【子分支】权重随机\n【分支权重】3\n【分支效果】巡诊时发现发烧的孩子。\n【子分支】条件执行\n【分支条件】有退烧药。\n【分支效果】给孩子服药。\n【子分支结束】\n【子分支】否则\n【分支效果】请下一站送药。\n【子分支结束】\n【分支权重】1\n【分支效果】全车乘客平安。\n【子分支结束】\n\n### 顶层分支格式\n\nMD 和工坊 TXT 使用【立刻效果分支】【选项效果分支】【后续效果分支】。每条先写类型，再写适用的字段。选项分支放在它所属的选项下。示例片段如下。\n\n【立刻效果分支】概率执行\n【分支概率】25\n【分支效果】有旅客捎来一封家书。\n【选项 A】出发。\n【选项效果】记录出发时间。\n【选项效果分支】条件执行\n【分支条件】列车有空位。\n【分支效果】安排家属同行。\n【选项效果分支】否则\n【分支效果】为家属预订下一班车。\n【后续效果分支】权重随机\n【分支权重】3\n【分支效果】按时抵达。\n【分支权重】1\n【分支条件】山口有积雪。\n【分支效果】晚一天抵达。\n\n读取旧稿时，工坊自动把【后续条件】及对应的效果移入条件分支。编号能一一配对的判断会分别显示。开头标为“始终”的动作进入共用效果，中途或末尾的“始终”按原位置保留。无法可靠配对的两栏原文会一起放入一个条件分支，便于手动核对。再次导出时使用新的分支格式。\n\n工坊供编辑和预览，不结算资源、触发事件或抽取游戏效果。保存为 MD 后，分支可随剧本继续编辑，原始 TXT 和 YML 保持只读。\n\n## 保存与操作\n\n点标题、正文和选项文本可直接改写。选中选项后，右侧三个选项字段会同步切换。事件编号旁的笔记图标可修改编号、章节及备注。/ 搜索，Alt + 左右方向键切换事件，Ctrl + Z 撤销，Ctrl + Y 重做，Ctrl + S 立即保存。\n\n浏览器会额外保留本地草稿。更换浏览器、移动网页或清理站点数据前，请确认文件已写入，或用「导出剧本」备份。导出采用上述统一格式，既能再次导入，也适合作为后续编写模组脚本的文字稿。条件和效果是中文设计说明，网页不会执行这些条件。\n\n## 完整示例\n\n见同目录《事件模板.md》，也可在网页中下载模板。\n","template":"# 车站来信 · 示例稿\n\n## 01 群山之外\n\n### M01 车站来信\n【类型】普通事件\n【配图说明】夜色中的南站刚刚恢复供电。一列货车停在站台，车窗上倒映着新亮起的灯。\n【条件】游戏开始至少一年，南站已经通电。\n【立刻效果】记录来信的车站和日期。\n【正文】\n南站的灯亮了。一列货车在站台上等着出发。\n\n站长来电，问第一节车厢该留给谁。\n【选项 A】让孩子们先上车。\n【选项条件】车站里有等待安置的家庭。\n【选项允许条件】至少有 100 单位食物。\n【选项效果】消耗 100 食物，安排孩子和家属上车。\n【选项效果分支】条件执行\n【分支条件】车上有随行医生。\n【分支效果】在第一节车厢开设临时诊室。\n【子分支】权重随机\n【分支权重】3\n【分支效果】医生在巡诊时发现一名发烧的孩子。\n【子分支】条件执行\n【分支条件】随车药箱里还有退烧药。\n【分支效果】给孩子服药，安排家属在诊室陪护。\n【子分支结束】\n【子分支】否则\n【分支效果】通知下一站送药上车。\n【子分支结束】\n【分支权重】1\n【分支效果】全车乘客平安，医生给乘务员做急救培训。\n【子分支结束】\n【选项效果分支】否则如果\n【分支条件】南站还有急救包。\n【分支效果】请列车长把急救包带上车。\n【选项效果分支】否则\n【分支效果】通知下一站派医护人员接车。\n【选项 B】先让列车把救援物资送上山。\n【选项效果】登记此次物资调拨。\n【选项效果分支】权重随机\n【分支权重】3\n【分支效果】货物按时送到山顶。\n【分支权重】1\n【分支条件】山道仍有积雪。\n【分支效果】货物在山腰中转，多花一天。\n【后续效果】把发车记录交给站长。\n【后续效果分支】条件执行\n【分支条件】返程线路已恢复。\n【分支效果】三天后触发 M02。\n【后续效果分支】否则\n【分支效果】等铁路抢修完毕再触发 M02。\n【备注】正文可分段。左侧按文件顺序显示。\n\n### M02 改签\n【类型】对话事件\n【配图】无插图\n【说话人】站长\n【人物肖像】station_master\n【立刻效果】登记返程人数。\n【立刻效果分支】概率执行\n【分支概率】25\n【分支效果】有旅客捎来一封家书。\n【描述 A】\n等他们想回来时，能不能也给他们留一节车厢？\n【描述条件】孩子们已经随第一班车离开。\n【描述 B】\n先把炉子和药送上去吧。我陪他们在这里等下一班。\n【描述条件】物资先行，返程车次还没定。\n【描述 C】\n返程的车次已经定了。你看，站长连孩子们的座位都留好了。\n【描述条件】返程车次已确定。\n【随机描述 D】\n我去把回程票交给孩子们。你能帮我看一会儿行李吗？\n【选项 A】当然。\n【选项效果】将返乡担保记在车票背面。\n\n"}
+'use strict'
+// 一组对应一个 desc，同组各条 text 共用条件。字母只表示当前显示顺序。
+function newDescription(body='',when=''){return {when,texts:[body]}}
+function descriptionLetter(n){
+  let s=''
+  do{s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)-1}while(n>=0)
+  return s
+}
+function descriptionRows(e){
+  return e.descriptions.flatMap(group=>group.texts.map((body,offset)=>({group,offset,body})))
+}
+function migrateDescriptions(doc){
+  for(const e of doc.events){
+    if(!e.descriptions?.length)e.descriptions=[newDescription(e.body)]
+    delete e.body
+    e.immediateBranches??=[];e.afterBranches??=[]
+    for(const o of e.options)o.effectBranches??=[]
+  }
+}
+function newEvent(chapter,id,title='') {
+  return {chapter,id,title,type:'普通事件',speaker:'',portrait:'',art:'',artNote:'',descriptions:[newDescription()],condition:'',immediate:'',postWhen:'',after:'',notes:'',options:[],immediateBranches:[],afterBranches:[]}
+}
+function newOption(id,text='') { return {id,text,visible:'',allow:'',effect:'',effectBranches:[]} }
+const branchKinds={always:'无条件执行',if:'条件执行',else_if:'否则如果',else:'否则',random:'概率执行',random_list:'权重随机'}
+const branchKeys={立刻效果分支:'immediate',选项效果分支:'effect',后续效果分支:'after'}
+const conditionalKind=k=>k==='if'||k==='else_if'
+const continuation=k=>k==='else_if'||k==='else'
+const numbered=i=>i<20?String.fromCharCode(9312+i):'（'+(i+1)+'）'
+function newBranch(kind){
+  return {kind,when:'',effect:'',value:kind==='random'?'50':'',items:[]}
+}
+function newWeighted(value='1'){return {value,when:'',effect:''}}
+// 旧稿先按编号配对，再按效果原顺序迁移。不能准确配对时把两栏原文放入同一条件分支。
+function migrateAfter(doc){
+  function paired(when,effect){
+    const rows=s=>s.split('\n').map(line=>line.match(/^(始终|其余|[①-⑳]|（\d+）)[　 \t]+(.+)$/))
+    const checks=rows(when),steps=rows(effect)
+    if(checks.some(x=>!x)||steps.some(x=>!x))return null
+    const byId=new Map(checks.map(([,id,s])=>[id,s]))
+    if(byId.has('始终')||byId.size!==checks.length)return null
+    const list=[]
+    for(const [,id,s] of steps){
+      if(id!=='始终'&&!byId.has(id))return null
+      const b=newBranch(id==='始终'?'always':'if')
+      if(b.kind==='if'){b.when=byId.get(id);byId.delete(id)}
+      b.effect=s;list.push(b)
+    }
+    return byId.size?null:list
+  }
+  for(const e of doc.events){
+    if(!e.postWhen)continue
+    const list=paired(e.postWhen,e.after)||[{...newBranch('if'),when:e.postWhen,effect:e.after}]
+    const common=[]
+    while(list[0]?.kind==='always')common.push(list.shift().effect)
+    e.after=common.join('\n')
+    e.afterBranches=[...list,...e.afterBranches]
+    e.postWhen=''
+  }
+  return doc
+}
+const maxBranchDepth=64
+function validBranches(list,depth=1){
+  const text=x=>typeof x==='string'
+  const validChildren=x=>x.children===undefined||validBranches(x.children,depth+1)
+  return depth<=maxBranchDepth&&Array.isArray(list)&&list.every((b,i)=>b&&text(b.kind)&&Object.hasOwn(branchKinds,b.kind)&&
+    (!continuation(b.kind)||conditionalKind(list[i-1]?.kind))&&text(b.when)&&text(b.effect)&&text(b.value)&&
+    Array.isArray(b.items)&&(b.kind==='random_list'?b.children===undefined&&b.items.length>0&&
+      b.items.every(x=>x&&x.kind===undefined&&x.items===undefined&&text(x.value)&&text(x.when)&&text(x.effect)&&validChildren(x)):!b.items.length&&validChildren(b)))
+}
+const fields = {类型:'type',说话人:'speaker',人物肖像:'portrait',肖像:'portrait',配图:'art',配图说明:'artNote',条件:'condition',立刻效果:'immediate',选项条件:'visible',选项允许条件:'allow',选项效果:'effect',后续条件:'postWhen',后续效果:'after',备注:'notes'}
+fields['原始脚本']='source'
+const optKeys = ['visible','allow','effect']
+const safeId = /^[\w\u4e00-\u9fff·.-]+$/
+function parseText(raw) {
+  const text = raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+  const doc = {title:'',events:[],appendix:''}
+  let chapter, e, o, group, count, field, target, lines=[], inAppendix=false, branch, part
+  const seen=new Set(), used=new Set()
+  const linesForPart=new WeakMap(),parents=[]
+  function finish(){
+    if (!target) return
+    while (lines.length && lines.at(-1)==='')lines.pop()
+    target[field]=lines.join('\n')
+    if(field==='kind'){
+      const kind=Object.keys(branchKinds).find(k=>branchKinds[k]===target.kind.trim()||k===target.kind.trim())
+      if(!kind)throw Error(e.id+' 的效果分支类型无效。')
+      target.kind=kind
+      if(kind==='random')target.value='50'
+    }
+    if(field==='type' && !['普通事件','对话事件'].includes(target.type))throw Error(e.id+' 的类型请填写“普通事件”或“对话事件”。')
+    if(['type','speaker','portrait'].includes(field)&&target[field].includes('\n')) throw Error(e.id+' 的类型、说话人和人物肖像只支持单行。')
+    if(field==='art'&&/^(无|无插图|没有|暂无插图)$/.test(target.art.trim()))target.art=''
+    target=field=null; lines=[]
+  }
+  for(const [n,line] of text.split('\n').entries()){
+    const bad=msg=>{throw Error('第 '+(n+1)+' 行，'+msg)}
+    if(line.startsWith('\\') && target){lines.push(line.slice(1)||null);continue}
+    if(!line.trim() && !target)continue
+    const h=line.match(/^(#{1,3})[ \t　]+(.*)$/)
+    const b=line.match(/^【([^】]*)】[ \t　]?(.*)$/)
+    if(!h && !b){
+      if (!target)bad('内容需要放在【正文】等字段后面。')
+      lines.push(line);continue
+    }
+    finish()
+    if(b?.[1].trim()==='子分支结束'){
+      if(!parents.length||b[2].trim())bad('【子分支结束】须独占一行，与【子分支】配对。')
+      if(branch.kind==='random_list'&&!branch.items.length)bad('权重随机至少需要一条【分支权重】。')
+      const parent=parents.pop()
+      branch=parent.branch;part=parent.part
+      continue
+    }
+    if(!b||!/^(子分支|分支(条件|效果|概率|权重))$/.test(b[1].trim())){
+      if(parents.length)bad('请先用【子分支结束】返回上一级。')
+      if(branch?.kind==='random_list'&&!branch.items.length)bad('权重随机至少需要一条【分支权重】。')
+      branch=part=null
+    }
+    if(inAppendix)bad('【附录】须放在末尾，其中的标题或字段须加反斜杠。')
+    if(h){
+      const name=h[2].trim()
+      if(h[1]==='#'){
+        if(doc.title||chapter||!name)bad('请在首行用 # 写一份剧本名。')
+        doc.title=name
+      } else if (h[1]==='##'){
+        if(!doc.title||!name)bad('请先写剧本名，再写章节名。')
+        chapter=name;e=o=null
+      } else {
+        const m=h[2].match(/^(\S+)(?:\s(.*))?$/)
+        if(!chapter||!m||!safeId.test(m[1]))bad('请先用 ## 写章节，再用 ### 编号 标题 开始一个事件。')
+        if(seen.has(m[1]))bad('事件编号 '+m[1]+' 已重复。')
+        seen.add(m[1]);used.clear()
+        e=newEvent(chapter,m[1],m[2]||'');doc.events.push(e);o=group=null;count=0
+      }
+      continue
+    }
+    if(!e)bad('请先写事件编号和标题。')
+    const name=b[1].trim()
+    const desc=name.match(/^(随机)?(?:正文|描述)(?:\s*([a-zA-Z]+))?$/)
+    if(name==='子分支'){
+      if(!part||branch.kind==='random_list'&&part===branch)bad('【子分支】须放在分支或权重候选项中。')
+      if(parents.length>=maxBranchDepth-1)bad('分支嵌套过深。')
+      parents.push({branch,part})
+      part.children??=[]
+      branch=newBranch('');part.children.push(branch)
+      target=part=branch;field='kind'
+    }else if(Object.hasOwn(branchKeys,name)){
+      const key=branchKeys[name],owner=key==='effect'?o:e
+      if(!owner)bad('请先填写对应的【选项】。')
+      branch=newBranch('');owner[key+'Branches'].push(branch)
+      target=part=branch;field='kind'
+    }else if(name==='分支权重'){
+      if(branch?.kind!=='random_list')bad('【分支权重】需要放在权重随机分支内。')
+      part=newWeighted();branch.items.push(part);target=part;field='value'
+    }else if(['分支条件','分支效果','分支概率'].includes(name)){
+      if(!part||branch.kind==='random_list'&&part===branch)bad('请先填写分支类型或当前候选的权重。')
+      field=({分支条件:'when',分支效果:'effect',分支概率:'value'})[name]
+      if(field==='value'&&branch.kind!=='random')bad('只有概率执行可以填写【分支概率】。')
+      if(field==='when'&&!conditionalKind(branch.kind)&&branch.kind!=='random_list')bad('这个分支类型没有独立条件。')
+      if(linesForPart.get(part)?.has(field))bad('重复填写了【'+name+'】。')
+      if(!linesForPart.has(part))linesForPart.set(part,new Set())
+      linesForPart.get(part).add(field)
+      target=part
+    }else if(name==='附录'){inAppendix=true;target=doc;field='appendix'}
+    else if(desc){
+      const id=descriptionLetter(count)
+      if(desc[1]&&!group)bad('【随机描述】需要放在同组第一条描述之后。')
+      if(desc[2]?desc[2].toUpperCase()!==id:count&&name==='正文')bad('请按顺序填写【'+(desc[1]?'随机':'')+'描述 '+id+'】。')
+      if(desc[1])group.texts.push('')
+      else{
+        group=count?newDescription():e.descriptions[0]
+        if(count)e.descriptions.push(group)
+      }
+      count++;target=group.texts;field=target.length-1
+    }else if(name==='描述条件'||name==='正文条件'){
+      if(!group)bad('请将【描述条件】放在对应的描述后。')
+      if(used.has(group))bad('同一组描述只填写一次【描述条件】。')
+      used.add(group);target=group;field='when'
+    }
+    else if (/^选项(?:\s|$)/.test(name)){
+      const id=name.slice(2).trim() || (e.options.length<26?String.fromCharCode(65+e.options.length):String(1+e.options.length))
+      if(!safeId.test(id)||e.options.some(x=>x.id===id))bad('选项编号无效或重复。')
+      o=newOption(id);e.options.push(o);target=o;field='text'
+    }else{
+      if(!Object.hasOwn(fields,name))bad('无法识别【'+name+'】，请核对字段名。')
+      field=fields[name];target=optKeys.includes(field)?o:e
+      if(!target)bad('请将【'+name+'】放在对应的【选项】后。')
+      const key=(target===o?o.id:'')+'/'+field
+      if(used.has(key))bad('重复填写了【'+name+'】。')
+      used.add(key)
+    }
+    if(b[2])lines.push(b[2])
+  }
+  finish()
+  if(parents.length)throw Error(e.id+' 缺少【子分支结束】。')
+  if(!doc.events.length) throw Error('没有识别到事件。请按格式示例填写 ### 编号 标题。')
+  for(const e of doc.events){
+    for(const list of [e.immediateBranches,e.afterBranches,...e.options.map(o=>o.effectBranches)]){
+      if(!validBranches(list))throw Error(e.id+' 的分支顺序或权重有误。“否则如果”和“否则”须紧跟“条件执行”或“否则如果”。')
+    }
+    if(e.art&&!Object.hasOwn(DATA.pictures,e.art)){
+      e.artNote=[e.art,e.artNote].filter(Boolean).join('\n')
+      e.art=''
+    }
+  }
+  return migrateAfter(doc)
+}
+function writeText(doc) {
+  const lines=['# '+doc.title]
+  function write(name,s,force=false) {
+    if(!force&&!s)return
+    const multi=s.includes('\n')||name==='正文'||name==='附录'||/^(随机)?描述 /.test(name)
+    const free=s.replace(/^(?=\\|#{1,3}\s|【)/gm,'\\')+(s.endsWith('\n')?'\\':'')
+    lines.push('【'+name+'】'+(multi?'\n'+free:' '+s))
+  }
+  function branches(label,list){
+    for(const b of list){
+      write(label+'分支',branchKinds[b.kind])
+      if(b.kind==='random')write('分支概率',b.value,true)
+      for(const part of b.kind==='random_list'?b.items:[b]){
+        if(part!==b)write('分支权重',part.value,true)
+        write('分支条件',part.when)
+        write('分支效果',part.effect,true)
+        if(part.children)branches('子',part.children)
+      }
+      if(label==='子')lines.push('【子分支结束】')
+    }
+  }
+  let last=''
+  for(const e of doc.events){
+    if(last!==e.chapter){last=e.chapter;lines.push('\n## '+last)}
+    lines.push('\n### '+e.id+' '+e.title)
+    write('类型',e.type)
+    write('说话人',e.speaker)
+    write('人物肖像',e.portrait)
+    if(e.art||!e.artNote)write('配图',e.art||'无插图')
+    write('配图说明',e.artNote)
+    for(const label of ['条件','立刻效果'])write(label,e[fields[label]])
+    branches('立刻效果',e.immediateBranches)
+    const rows=descriptionRows(e)
+    rows.forEach(({group,offset,body},i)=>{
+      const plain=rows.length===1&&!group.when
+      write(plain?'正文':(offset?'随机描述 ':'描述 ')+descriptionLetter(i),body,true)
+      if(!offset)write('描述条件',group.when)
+    })
+    for(const o of e.options){
+      write('选项 '+o.id,o.text,true)
+      for(const label of ['选项条件','选项允许条件','选项效果'])write(label,o[fields[label]])
+      branches('选项效果',o.effectBranches)
+    }
+    write('后续效果',e.after)
+    branches('后续效果',e.afterBranches)
+    write('备注',e.notes);write('原始脚本',e.source)
+  }
+  write('附录',doc.appendix)
+  return lines.join('\n')+'\n'
+}
+
+
+'use strict'
+// 保留重复字段、源码位置和书写顺序。只在文件最外层查找事件定义。
+const Clausewitz=(()=>{
+  const eventKey=/^(?:[a-z0-9_]+_)?event$/i
+  const isScript=s=>!/^###\s+\S+[^\n]*\n(?:\s*\n)*【/m.test(s)&&
+    (/^\s*(?:namespace|add_namespace|(?:[\w]+_)?event)\s*=/im.test(s)||/\b(?:\w+_)?event\s*=\s*\{/.test(s))
+  function parse(src){
+    const tokens=[]
+    const re=/#.*|"(?:\\[\s\S]|[^"\\])*"|@\[[^\]]*\]|[<>=!?]=|[{}=<>]|[^\s"{}=<>#!?]+|[!?]|"/g
+    const fail=(pos,msg)=>{throw Error('第 '+src.slice(0,pos).split('\n').length+' 行，'+msg)}
+    for(const m of src.matchAll(re)){
+      const s=m[0]
+      if(s.startsWith('#'))continue
+      if(s==='"')fail(m.index,'字符串缺少结束引号。')
+      tokens.push({s,start:m.index,end:m.index+s.length})
+    }
+    let i=0
+    const decode=t=>t.s.startsWith('"')?t.s.slice(1,-1).replace(/\\(["\\nt])/g,(_,c)=>c==='n'?'\n':c==='t'?'\t':c):t.s
+    function list(open,depth=0){
+      if(depth>180)fail(open.start,'脚本嵌套层数过多。')
+      const out=[]
+      while(i<tokens.length){
+        const a=tokens[i++]
+        if(a.s==='}'){
+          if(!open)fail(a.start,'多出了右花括号。')
+          return out
+        }
+        const n={key:'',op:'',value:'',items:null,start:a.start,end:a.end}
+        let v=a
+        if(a.s!=='{'&&/^(?:[!<>=?]=|[=<>])$/.test(tokens[i]?.s)){
+          n.key=decode(a);n.op=tokens[i++].s;v=tokens[i++]
+          if(!v||v.s==='}')fail(a.start,n.key+' 后缺少值。')
+        }
+        if(v.s==='{'){
+          n.items=list(v,depth+1)
+          n.end=tokens[i-1].end
+        }else{
+          n.value=decode(v);n.end=v.end
+        }
+        out.push(n)
+      }
+      if(open)fail(open.start,'这里的左花括号缺少对应的右花括号。')
+      return out
+    }
+    return list()
+  }
+  function localisation(src){
+    const dict=Object.create(null)
+    let lang=''
+    for(const line of src.replace(/^\uFEFF/,'').split(/\r?\n/)){
+      const heading=line.match(/^\s*(l_\w+):\s*(?:#.*)?$/i)
+      if(heading){lang=heading[1];continue}
+      const m=line.match(/^\s*([^\s#":]+):\s*\d*\s*"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$/)
+      if(m)dict[m[1]]=m[2].replace(/\\([nt"\\])/g,(_,c)=>c==='n'?'\n':c==='t'?'\t':c)
+    }
+    return {dict,lang}
+  }
+  const all=(n,key)=>(n?.items||[]).filter(x=>x.key.toLowerCase()===key)
+  const get=(n,key)=>all(n,key)[0]
+  const value=(n,key)=>get(n,key)?.value||''
+  const definitions=nodes=>nodes.filter(n=>eventKey.test(n.key)&&n.items)
+  // 仅展开构建时收录的脚本，导入文件中的路径不会用于访问文件系统。
+  function expand(root,templates,onInclude){
+    let budget=500
+    function expandList(items,stack){
+      const out=[]
+      for(const node of items){
+        if(node.key.toLowerCase()==='inline_script'){
+          const name=value(node,'script')||node.value
+          if(!Object.hasOwn(templates,name)||stack.includes(name)||--budget<0){out.push(node);continue}
+          const args=Object.create(null)
+          for(const x of node.items||[])if(x.key!=='script')args[x.key]=x.items?format(x):x.value
+          const src=templates[name].replace(/\$([\w.]+)(?:\|([^$]*))?\$/g,(m,k,f)=>args[k]??f??m)
+          let replacements
+          try{replacements=parse(src)}catch{out.push(node);continue}
+          if(onInclude)onInclude(name,src)
+          for(const x of replacements)x.raw=src.slice(x.start,x.end)
+          out.push(...expandList(replacements,stack.concat(name)))
+        }else{
+          out.push(node.items?{...node,items:expandList(node.items,stack)}:node)
+        }
+      }
+      return out
+    }
+    function format(n){
+      return n.items?'{ '+n.items.map(x=>(x.key?x.key+' '+x.op+' ':'')+format(x)).join(' ')+' }':/\s/.test(n.value)?JSON.stringify(n.value):n.value
+    }
+    return {...root,items:expandList(root.items,[])}
+  }
+  return {parse,localisation,isScript,all,get,value,definitions,eventKey,expand}
+})()
+
+'use strict'
+// 脚本只读导入。中文说明和原始事件分开保存，未识别的指令保留脚本写法。
+const Stellaris=(()=>{
+  const {parse,all,get,value:v,definitions,eventKey}=Clausewitz
+  const arr=n=>n?.items||[], key=n=>n.key.toLowerCase()
+  const without=(n,...keys)=>arr(n).filter(x=>!keys.includes(key(x)))
+  const join=(a,sep='\n')=>a.filter(Boolean).join(sep)
+  const single=s=>s.replace(/\s*\n\s*/g,'　').trim()
+  const yes=(n,k)=>v(n,k)==='yes'
+  const ops={'=':'为','==':'等于','!=':'不等于','>=':'至少','<=':'至多','>':'超过','<':'低于'}
+  const resources={energy:'能量币',minerals:'矿物',food:'食物',alloys:'合金',consumer_goods:'消费品',unity:'凝聚力',influence:'影响力',physics_research:'物理学研究点',society_research:'社会学研究点',engineering_research:'工程学研究点',physics:'物理学',society:'社会学',engineering:'工程学',minor_artifacts:'稀有文物',volatile_motes:'易爆微粒',exotic_gases:'异星天然气',rare_crystals:'稀有水晶',astral_threads:'星界丝缕',sr_dark_matter:'暗物质',sr_zro:'泽珞',sr_living_metal:'活体金属',nanites:'纳米机器人'}
+  const types={country:'国家',planet:'行星',ship:'舰船',fleet:'舰队',system:'星系',event:'全局',leader:'领袖',situation:'局势',pop:'人口',pop_group:'人口组',global:'全局',starbase:'恒星基地',first_contact:'首次接触',espionage_operation:'谍报行动',astral_rift:'星界裂隙',pop_faction:'派系',agreement:'协议',observer:'观察者',colony:'殖民地',bypass:'捷径',carrier:'载体'}
+  const scopes={owner:'所有者',controller:'控制者',root:'事件主体',prev:'上一层作用域',from:'来源对象',fromfrom:'上一级来源',leader:'领袖',capital_scope:'首都',solar_system:'所在星系',target:'目标',explorer:'探索者',hidden_effect:'隐藏效果',hidden_trigger:'隐藏条件',tooltip:'仅提示',fleet:'舰队',planet:'行星',star:'恒星',this:'当前对象',capital_star:'首都恒星',every_owned_planet:'每颗拥有的行星',every_owned_leader:'每位拥有的领袖',every_country:'每个国家',every_playable_country:'每个可玩国家',any_owned_planet:'任一拥有的行星',any_owned_leader:'任一拥有的领袖',random_owned_planet:'随机一颗拥有的行星',random_owned_leader:'随机一位拥有的领袖',any_planet_within_border:'境内任一行星',if:'如果',else_if:'否则如果',else:'否则',while:'循环',random:'随机执行',random_list:'按权重随机选择',limit:'限定条件',trigger:'触发条件',allow:'允许条件',switch:'按条件分支'}
+  const tests={is_ai:'由 AI 控制',is_gestalt:'是格式塔意识',is_machine_empire:'是机械帝国',is_lithoid_empire:'是石质生物帝国',is_hive_empire:'是蜂巢帝国',is_at_war:'处于战争中',is_capital:'是首都',is_colony:'是殖民地',is_owned:'有所有者',is_homeworld:'是母星',is_fallen_empire:'是失落帝国',is_xenophobe:'是排外主义',is_xenophile:'是亲外主义',is_materialist:'是唯物主义',is_spiritualist:'是唯心主义',is_galactic_community_member:'是星海共同体成员',has_owner:'有所有者',has_leader:'有领袖',has_ancrel:'已启用《远古遗物》',has_institution_branch_building:'有特许企业建筑'}
+  const checks={has_origin:'起源为',has_modifier:'拥有修正',has_trait:'拥有特质',has_technology:'已研究科技',has_tradition:'已采纳传统',has_ethic:'具有思潮',has_civic:'拥有国民理念',has_valid_civic:'拥有生效中的国民理念',has_authority:'政体为',has_building:'拥有建筑',has_deposit:'拥有矿藏',has_deposit_for:'存在适用于下列设施的矿藏',has_ascension_perk:'拥有飞升天赋',has_policy_flag:'当前政策包含',has_resource:'拥有资源',is_country_type:'国家类型为',is_planet_class:'星球类型为',is_same_value:'与该对象相同',has_dlc:'已启用扩展包',has_event_chain:'已开启事件链',has_federation:'拥有联邦'}
+  const measures={colony_age:'殖民地建立月数',situation_progress:'局势进度',years_passed:'已过年数',num_owned_planets:'拥有行星数',num_pops:'人口数',num_districts:'区划数量',num_starbases:'恒星基地数',current_year:'当前年份',empire_size:'帝国规模',level:'等级',num_planets:'行星数量',num_leaders:'领袖数',value:'数值'}
+  const actions={add_deposit:'添加矿藏',remove_deposit:'移除矿藏',remove_modifier:'移除修正',add_building:'建造建筑',remove_building:'移除建筑',add_trait:'添加特质',remove_trait:'移除特质',add_research_option:'解锁研究选项',add_situation_progress:'调整局势进度',add_experience:'经验变化',add_skill:'技能等级变化',add_pop:'增加人口',add_unity:'调整凝聚力',add_influence:'调整影响力',set_situation_approach:'设定局势应对方案',save_event_target_as:'保存事件目标为',save_global_event_target_as:'保存全局事件目标为',clear_global_event_target:'清除全局事件目标',end_event_chain:'结束事件链',set_next_astral_rift_event:'设置下一星界裂隙事件',change_pc:'变更星球类型为',set_name:'更名为',play_sound:'播放音效',sound:'播放音效',set_planet_entity:'设置星球模型',set_owner:'设定所有者为',set_controller:'设定控制者为'}
+  const commands={clear_deposits:'清除所有矿藏',destroy_situation:'结束局势',destroy_country:'移除国家',destroy_fleet:'摧毁舰队',destroy_ship:'摧毁舰船',kill_leader:'杀死领袖',remove_planet:'移除行星',colonize:'建立殖民地',small_artifact_reward:'获得少量稀有文物',refresh_institution_monopoly:'刷新行业垄断修正',remove_institution_branch_buildings:'移除特许企业建筑'}
+  const own=(o,k)=>Object.hasOwn(o,k)?o[k]:''
+  const scope=k=>own(scopes,k.toLowerCase().replace(/^hidden:/,''))||k.replace(/^hidden:/i,'').replace(/^event_target:/i,'事件目标 ')
+  const etype=k=>own(types,k.replace(/_event$/,''))||k
+  const short=n=>n.key+' '+n.op+' '+(n.items?'{ '+arr(n).map(short).join(' ')+' }':/\s/.test(n.value)?'"'+n.value+'"':n.value)
+  const bracket=(s)=>'「'+s+'」'
+  const duration=n=>join(['days','months','years','random_days','random_months','random_years'].map(k=>{
+    const t=v(n,k)
+    return t==='-1'?'永久':t?(k.startsWith('random_')?'随机追加最多 ':'')+t+' '+({days:'天',months:'个月',years:'年'})[k.replace('random_','')]:''
+  }),'，')
+  function render(dict,stats){
+    function resolve(s,stack=[],budget={left:65536}){
+      if(!s||stack.length>6)return s
+      return s.replace(/\$([\w.-]+)(?:\|[^$\n]*)?\$/g,(token,k)=>{
+        if(!Object.hasOwn(dict,k)||stack.includes(k)||(budget.left-=dict[k].length+1)<0)return token
+        return resolve(dict[k],stack.concat(k),budget)
+      })
+        .replace(/§[!a-z0-9]/gi,'').replace(/£(\w+)£/g,(a,k)=>own(resources,k)||a)
+    }
+    function text(k,track=false){
+      if(!k)return ''
+      if(Object.hasOwn(dict,k)){if(track)stats.hits++;return resolve(dict[k])}
+      if(track&&/^[\w.-]+$/.test(k))stats.missing.add(k)
+      return resolve(k)
+    }
+    const label=k=>own(resources,k)||text(k)
+    const compare=(n,label)=>label+(ops[n.op]||n.op)+' '+n.value
+    function flag(n){
+      const m=key(n).match(/^(has|set|remove)_(timed_)?(\w+)_flag$/)
+      if(!m)return ''
+      const target=own(types,m[3])||m[3]
+      return join([({has:'具有',set:'设置',remove:'清除'})[m[1]]+target+'标记 '+(v(n,'flag')||n.value||short(n)),duration(n)],'，')
+    }
+    const conds=(nodes,sep='，且')=>join(nodes.map(cond),sep)
+    function cond(n){
+      const k=key(n),s=n.value,b=arr(n),f=flag(n)
+      if(f)return f
+      if(k==='always')return s==='yes'?'始终成立':'永不成立'
+      if(k==='exists')return scope(s)+'存在'
+      if(k==='check_variable'&&get(n,'value'))return compare(get(n,'value'),'变量 '+v(n,'which')+' ')
+      if(k==='resource_stockpile_compare'&&get(n,'value'))return compare(get(n,'value'),label(v(n,'resource'))+'储量')
+      if(k==='has_resource'&&get(n,'amount'))return compare(get(n,'amount'),label(v(n,'type'))+'储量')
+      if(k==='custom_tooltip'&&n.items)return join([conds(without(n,'fail_text','text','success_text')),text(v(n,'fail_text')||v(n,'text'))],' · ')
+      if(k==='custom_tooltip')return text(s)
+      if(k==='not'&&b.length===1){
+        const x=b[0],id=key(x),who=label(x.value)
+        if(id==='has_deposit_for')return '没有可供'+who+'开采的矿藏'
+        if(id==='has_modifier')return '没有'+bracket(who)+'修正'
+        if(id==='has_building')return '没有建筑'+bracket(who)
+        if(id==='has_technology')return '尚未研究'+bracket(who)
+        if(id==='exists')return scope(x.value)+'不存在'
+        if(id==='has_country_flag')return '没有国家标记 '+x.value
+      }
+      if(['not','nor','nand','or','and'].includes(k))return ({not:'不满足',nor:'均不满足',nand:'并非全部满足',or:'至少满足一项',and:'全部满足'})[k]+'（'+conds(b,k==='or'||k==='nor'?'、':'，且')+'）'
+      if(n.items)return scope(n.key)+'（'+conds(b)+'）'
+      if(k==='is_ai'&&s==='no')return '由玩家控制'
+      if(own(tests,k))return (s==='no'?'并非“'+tests[k]+'”':tests[k])
+      if(own(checks,k))return checks[k]+bracket(label(s))
+      if(own(measures,k)||own(resources,k))return compare(n,measures[k]||resources[k])
+      return short(n).trim()
+    }
+    function effect(n){
+      const k=key(n),s=n.value,b=arr(n),time=duration(n),f=flag(n)
+      if(f)return f
+      if(k==='custom_tooltip'||k==='response_text')return (k==='response_text'?'对话回复　':'提示　')+text(s||v(n,'text')||short(n))
+      if(k==='text')return text(s)
+      if(k==='set_next_astral_rift_event'&&v(n,'id'))return '设置下一星界裂隙事件 '+v(n,'id')
+      if(eventKey.test(k)&&v(n,'id'))return (time?time+'后':'')+'触发'+etype(k)+'事件 '+v(n,'id')+join(without(n,'id','days','months','years','random_days','random_months','random_years').map(x=>'（'+short(x)+'）'),'')
+      if(k==='add_modifier')return join(['添加修正'+bracket(label(s||v(n,'modifier'))),time,v(n,'multiplier')&&'倍率 '+v(n,'multiplier')],'，')
+      if(k==='add_resource'||k==='add_resources'){
+        const mult=v(n,'mult')||v(n,'multiplier')||'1'
+        return join(without(n,'mult','multiplier').map(x=>{
+          if(x.items)return short(x)
+          const debit=x.value.startsWith('-')!==mult.startsWith('-'),factor=mult.replace(/^-/,'')
+          return (debit?'扣除 ':'获得 ')+x.value.replace(/^-/,'')+(factor==='1'?'':' × '+factor)+' '+label(x.key)
+        }),'，')
+      }
+      if(k==='add_monthly_resource_mult')return join(['按 '+v(n,'value')+' 个月的产量发放'+label(v(n,'resource')),v(n,'min')&&'至少 '+v(n,'min'),v(n,'max')&&'至多 '+v(n,'max')],'，')
+      if(k==='add_tech_progress')return '增加'+bracket(label(v(n,'tech')))+'研究进度 '+v(n,'progress')
+      if(k==='give_technology')return '获得科技'+bracket(label(v(n,'tech')||s))
+      if(k==='enable_special_project')return join(['开启特殊项目'+bracket(label(v(n,'name')||s)),v(n,'location')&&'位置为 '+scope(v(n,'location')),v(n,'owner')&&'归属 '+scope(v(n,'owner'))],'，')
+      if(k==='give_specimen')return '获得标本'+bracket(label(v(n,'key')||s))+(get(n,'targets')?'（'+short(get(n,'targets'))+'）':'')
+      if(/^(set|change|multiply|divide|subtract)_variable$/.test(k))return '变量 '+v(n,'which')+({set:' 设为 ',change:' 加上 ',multiply:' 乘以 ',divide:' 除以 ',subtract:' 减去 '})[k.split('_')[0]]+(v(n,'value')||all(n,'which')[1]?.value||short(n))
+      if(own(actions,k)&&(!n.items||v(n,'trait')))return actions[k]+' '+label(s||v(n,'trait'))
+      if(s==='yes'&&own(commands,k))return commands[k]
+      if(!n.items)return short(n).trim()
+      if(k==='limit')return '限定为'+conds(b)
+      if(k==='random'&&get(n,'chance'))return '以 '+v(n,'chance')+'% 的概率执行（'+effects(without(n,'chance'),'，')+'）'
+      let subject=scope(n.key)
+      if(get(n,'limit'))subject+=((k==='if'||k==='else_if')?'':'，限定为')+conds(get(n,'limit').items||[])+'，则'
+      if(/^\d+$/.test(k))subject='权重 '+k
+      return subject+'（'+effects(without(n,'limit'),'；')+'）'
+    }
+    function effects(ns,sep='\n'){return join(ns.map(effect),sep)}
+    function blocks(n,k,fn){
+      return join(all(n,k).map(x=>x.items?fn(x.items):x.value))
+    }
+    function triggers(n){
+      return join([blocks(n,'trigger',conds),...all(n,'exclusive_trigger').map(x=>'独占条件　'+conds(arr(x)))])
+    }
+    // 共用栏只收录第一个分支之前的动作。分支之后的普通动作仍留在原位置。
+    function readEffects(owner,field,nodes,scopePath=[],depth=1){
+      const common=[],list=depth===1?owner[field+'Branches']:[]
+      const branching=n=>n.items&&['if','else_if','else','random','random_list'].includes(key(n))
+      const wrapper=n=>/^(hidden_effect|hidden:.*|owner|controller|from|root|leader|event_target:.*)$/i.test(n.key)
+      const contains=n=>branching(n)||wrapper(n)&&arr(n).some(contains)
+      function walk(sequence,path=[]){
+        const scoped=s=>s?join([...path,s],' · '):''
+        const nested=(part,actions)=>readEffects(part,'effect',actions,path,depth+1)
+        let chain=false
+        for(const n of sequence){
+          const k=key(n)
+          if(wrapper(n)&&arr(n).some(contains)&&!get(n,'limit')&&!get(n,'trigger')){
+            walk(arr(n),path.concat(scope(n.key)));chain=false;continue
+          }
+          if(depth<=maxBranchDepth&&branching(n)&&(!continuation(k)||chain)){
+            const b=newBranch(k)
+            if(conditionalKind(k)){
+              b.when=scoped(blocks(n,'limit',conds))
+              nested(b,without(n,'limit'))
+            }else if(k==='else'){
+              nested(b,arr(n))
+            }else if(k==='random'&&get(n,'chance')&&!get(n,'chance').items){
+              b.value=v(n,'chance');nested(b,without(n,'chance'))
+            }else if(k==='random_list'&&arr(n).length&&arr(n).every(x=>x.items&&/^(?:\d+(?:\.\d+)?|@\w+)$/.test(x.key))){
+              b.items=arr(n).map(x=>{
+                const item=newWeighted(x.key)
+                item.when=scoped(triggers(x))
+                nested(item,without(x,'trigger','exclusive_trigger'))
+                return item
+              })
+            }else b.kind=null
+            if(b.kind){list.push(b);chain=conditionalKind(k);continue}
+          }
+          chain=false
+          const line=scoped(effect(n))
+          if(!line)continue
+          if(!list.length)common.push(line)
+          else if(list.at(-1).kind==='always')list.at(-1).effect+='\n'+line
+          else list.push({...newBranch('always'),effect:line})
+        }
+      }
+      walk(nodes,scopePath)
+      owner[field]=join(common)
+      if(depth>1&&list.length)owner.children=list
+    }
+    function scriptedText(nodes){
+      return join(nodes.map(n=>{
+        const k=key(n)
+        if(k==='text')return n.value==='newline'?'\n':variant(n)
+        if(k==='switch')return join(without(n,'trigger').map(x=>'〔'+(x.key==='default'?'其他情况':v(n,'trigger')+' = '+x.key)+'〕'+scriptedText(arr(x))))
+        if(k==='success_text'||k==='fail_text'){
+          const condition=conds(without(n,'text'))
+          return (condition?'〔'+(k==='fail_text'?'未满足　':'')+condition+'〕':'')+join(all(n,'text').map(variant))
+        }
+        if(['if','else_if','else'].includes(k)){
+          const check=join([k==='else'?'否则':k==='else_if'?'否则如果':'',conds(arr(get(n,'limit')))],' ')
+          return (check?'〔'+check+'〕':'')+scriptedText(without(n,'limit'))
+        }
+        return n.items?scope(n.key)+'（'+scriptedText(n.items)+'）':short(n)
+      })).replace(/\n{3,}/g,'\n\n')
+    }
+    function variant(n){
+      if(!n.items)return text(n.value,true)
+      if(get(n,'trigger')&&!get(n,'text')&&!get(n,'desc'))return scriptedText(arr(get(n,'trigger')))
+      const check=triggers(n)
+      const body=join(without(n,'trigger','exclusive_trigger','show_sound').map(x=>['text','desc','name','title','first_valid','random_valid'].includes(key(x))?variant(x):short(x)))
+      return (check?'〔'+single(check)+'〕':'')+body
+    }
+    // trigger 内的 text 是行文片段。只把一条完整的互斥分支链拆开，
+    // 其余动态拼接保留原有行文与行内标注，避免把换行和公共段落当成随机项。
+    function scriptedDescriptions(nodes,path=[]){
+      if(nodes.length===1&&/^hidden:/i.test(nodes[0].key))
+        return scriptedDescriptions(arr(nodes[0]),path.concat(scope(nodes[0].key)))
+      const parts=nodes.filter(x=>key(x)!=='text')
+      if(!parts.length)return null
+      const first=nodes.indexOf(parts[0]),end=first+parts.length
+      if(nodes[end-1]!==parts.at(-1))return null
+      const cases=[]
+      if(parts.length===1&&key(parts[0])==='switch'){
+        const sw=parts[0]
+        for(const x of without(sw,'trigger')){
+          cases.push({when:key(x)==='default'?'其他情况':v(sw,'trigger')+' = '+x.key,body:arr(x)})
+        }
+      }else if(/^if( else_if)*( else)?$/.test(parts.map(key).join(' '))){
+        for(const x of parts){
+          const check=conds(arr(get(x,'limit')))
+          cases.push({when:join([key(x)==='if'?'':'前面的分支均未满足',check],'，且'),body:without(x,'limit')})
+        }
+      }else return null
+      if(!cases.length||cases.some(c=>!c.body.length||c.body.some(x=>key(x)!=='text')))return null
+      const prefix=scriptedText(nodes.slice(0,first)),suffix=scriptedText(nodes.slice(end))
+      if((prefix||suffix)&&!['else','switch'].includes(key(parts.at(-1))))cases.push({when:'前面的分支均未满足',body:[]})
+      return cases.map(c=>newDescription(join([prefix,scriptedText(c.body),suffix]).replace(/\n{3,}/g,'\n\n'),join([...path,c.when],' · ')))
+    }
+    function descriptions(n){
+      const groups=[]
+      for(const d of all(n,'desc')){
+        if(!d.items){groups.push(newDescription(variant(d)));continue}
+        const texts=all(d,'text')
+        if(texts.length&&!without(d,'trigger','exclusive_trigger','show_sound','text').length){
+          groups.push({when:triggers(d),texts:texts.map(variant)})
+        }else if(!texts.length&&get(d,'trigger')&&!get(d,'desc')){
+          const nodes=arr(get(d,'trigger'))
+          const branches=scriptedDescriptions(nodes)
+          if(branches)groups.push(...branches)
+          else if(nodes.some(function hasText(x){return key(x)==='text'||arr(x).some(hasText)}))
+            groups.push(newDescription(scriptedText(nodes)))
+          else groups.push(newDescription('',triggers(d)))
+        }else groups.push(newDescription(variant(d)))
+      }
+      return groups.length?groups:[newDescription()]
+    }
+    const variants=(n,k)=>join(all(n,k).map(variant),'\n\n')
+    return {conds,readEffects,triggers,blocks,variants,descriptions,text}
+  }
+
+  function read(raw,filename,dict={},refs={}){
+    const src=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),roots=parse(src),defs=definitions(roots)
+    if(!defs.length)throw Error('没有找到事件定义。请选择 events 目录中包含 id 的事件脚本。')
+    const stats={hits:0,missing:new Set(),hidden:0,external:0,inline:0}
+    const {conds,readEffects,triggers,blocks,variants,descriptions}=render(dict,stats)
+    const title=filename.replace(/\.[^.]+$/,'').trim()||'群星事件'
+    const doc={title,events:[],appendix:''}
+    const byId=new Map(),cache=new Map()
+    const line=n=>'第 '+src.slice(0,n.start).split('\n').length+' 行，'
+    for(const n of defs){
+      const id=v(n,'id')
+      if(!id||!safeId.test(id))throw Error(line(n)+'事件编号缺失或格式有误。')
+      if(byId.has(id))throw Error(line(n)+'事件编号 '+id+' 重复。')
+      byId.set(id,n)
+    }
+    for(const [id,s] of Object.entries(refs.bases||{})){
+      if(byId.has(id))continue
+      const parent=definitions(parse(s))[0]
+      for(const item of parent.items)item.raw=s.slice(item.start,item.end)
+      byId.set(id,parent)
+    }
+    for(const [id,n] of byId)byId.set(id,Clausewitz.expand(n,refs.templates||{}))
+    // 同一文件内的 base 会重用父事件字段。可叠加的字段按 *_clear 处理。
+    function merge(n,stack=new Set()){
+      if(cache.has(n))return cache.get(n)
+      const ref=v(n,'base'),parent=byId.get(ref)
+      if(!ref)return n
+      if(!parent){stats.external++;return n}
+      if(stack.has(n))throw Error(line(n)+'事件继承形成循环。')
+      stack.add(n)
+      const old=merge(parent,stack),multi=['desc','option','picture','trigger','show_sound','immediate','after']
+      const inherited=arr(old).filter(x=>!['base','id'].includes(key(x))&&!key(x).endsWith('_clear')&&!yes(n,key(x)+'_clear')&&(multi.includes(key(x))||!get(n,key(x))))
+      const result={...n,items:inherited.concat(n.items)}
+      cache.set(n,result)
+      return result
+    }
+    const meta=['name','trigger','exclusive_trigger','allow','ai_chance','icon','default_hide_option','is_dialog_only','tag','custom_gui']
+    const statement=x=>x.raw||src.slice(x.start,x.end)
+    const other=roots.filter(n=>!eventKey.test(n.key))
+    doc.appendix=join(other.map(statement))
+    for(const def of defs){
+      const id=v(def,'id'),n=merge(byId.get(id)),hidden=yes(n,'hide_window'),talk=yes(n,'diplomatic')||(!get(n,'diplomatic')&&!!get(n,'diplomatic_title'))
+      const name=single(variants(n,'title')),dialogTitle=single(variants(n,'diplomatic_title'))
+      const chapter=id.includes('.')?id.split('.')[0]:title
+      const comment=src.slice(Math.max(0,def.start-400),def.start).match(/(?:^|\n)[ \t]*#+[ \t]*([^#\n]+?)\s*\n[ \t]*$/)?.[1].trim()
+      const e=newEvent(chapter,id,(talk&&dialogTitle)||name||(hidden?'隐藏事件':''))
+      if(!name&&comment&&/[\w\u4e00-\u9fff]/.test(comment)&&comment.length<=70)e.title=(hidden?'隐藏 · ':'')+comment
+      const notes=[etype(key(n))+'事件　'+n.key,hidden?'隐藏窗口':'',yes(n,'is_triggered_only')?'仅由其他脚本触发':'',yes(n,'fire_only_once')?'仅触发一次':'']
+      if(hidden)stats.hidden++
+      const pictureData=get(n,'picture_event_data')
+      if(talk){
+        e.type='对话事件';e.speaker=name
+        e.portrait=v(pictureData,'portrait').replace(/[\r\n]+/g,' ')
+      }
+      e.descriptions=descriptions(n)
+      for(const x of arr(n)){
+        if(['picture','picture_event_data','show_sound','base','location','event_window_type','mean_time_to_happen','inline_script','custom_gui','abort_trigger'].includes(key(x)))notes.push(statement(x))
+        if(key(x)==='inline_script')stats.inline++
+      }
+      e.condition=join([blocks(n,'pre_triggers',conds),triggers(n)])
+      readEffects(e,'immediate',all(n,'immediate').flatMap(arr))
+      for(const item of all(n,'option')){
+        const i=e.options.length,o=newOption(i<26?String.fromCharCode(65+i):String(i+1),variants(item,'name'))
+        o.visible=triggers(item)
+        o.allow=blocks(item,'allow',conds)
+        readEffects(o,'effect',without(item,...meta))
+        if(yes(item,'is_dialog_only'))notes.push('选项 '+o.id+' 仅用于对话')
+        if(yes(item,'default_hide_option'))notes.push('选项 '+o.id+' 默认隐藏')
+        e.options.push(o)
+      }
+      readEffects(e,'after',all(n,'after').flatMap(arr))
+      e.notes=join(notes)
+      e.source=statement(def)
+      doc.events.push(e)
+    }
+    return {doc,stats}
+  }
+  // 旧工坊把所有 desc 合成一段。只有能逐字还原这段正文时，才允许无损拆分。
+  function splitLegacy(e,refs){
+    const def=definitions(parse(e.source))[0]
+    if(!def||e.descriptions.length!==1)return
+    const current=e.descriptions[0]
+    if(current.when||current.texts.length!==1)return
+    const n=Clausewitz.expand(def,refs.templates||{})
+    for(const dict of [refs.dict||{},{}]){
+      const r=render(dict,{hits:0,missing:new Set()})
+      if(r.variants(n,'desc')!==current.texts[0])continue
+      const groups=r.descriptions(n)
+      if(groups.length>1||groups[0].texts.length>1||groups[0].when)return groups
+    }
+  }
+  async function dictionary(){return {dict:{}}}
+  return {read,dictionary,splitLegacy}
+})()
+
+
+'use strict'
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const ico=name=>'<svg class="ico" aria-hidden="true"><use href="#ico-'+name+'"/></svg>'
+const tool=(action,icon,label,extra='')=>'<button class="tool '+extra+'" data-act="'+action+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+ico(icon)+'</button>'
+const action=name=>$('[data-act="'+name+'"]')
+const letter=n=>n<26?String.fromCharCode(65+n):String(n+1)
+const speakerAlias={}
+const category={M:'主线',E:'人物轶事',R:'政治分流',S:'支线',F:'国制'}
+const STORAGE='stellaris.public.workshop.v1'
+let doc,index=0,op=0,descIndex=0,preview=false,folded=new Set(),historyBack=[],historyForward=[],timer,noticeTimer,pending=false,merging='',lastUpdate=0
+const eventNow=()=>doc.events[index]
+const optionNow=()=>eventNow().options[op]
+const descriptionNow=()=>descriptionRows(eventNow())[descIndex]
+const chapters=()=>[...new Set(doc.events.map(e=>e.chapter))]
+const displayName=e=>e.title||'未命名事件'
+const recognized=s=>Object.hasOwn(DATA.pictures,s)
+const countSummary=d=>new Set(d.events.map(e=>e.chapter)).size+' 章 · '+d.events.length+' 个事件窗口 · '+d.events.reduce((sum,e)=>sum+e.options.length,0)+' 个选项'
+function toast(s){
+  $('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(noticeTimer)
+  noticeTimer=setTimeout(()=>$('#toast').classList.remove('show'),2500)
+}
+function saveState(label,icon='CloudCheck',err=false){
+  const s=$('#status');s.classList.toggle('error',err);s.innerHTML=ico(icon)+label
+}
+let draftFailed=false
+function saveDraft(){
+  clearTimeout(timer)
+  try{
+    localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),afterVersion:1,link:FileSync.info(),backupPending:Drafts.pending()}))
+    pending=false;draftFailed=false
+  }catch{
+    pending=true;draftFailed=true
+  }
+}
+function cacheDraft(){
+  saveDraft()
+  FileSync.status()
+}
+function changed(){
+  pending=true
+  Drafts.change()
+  FileSync.track()
+  clearTimeout(timer);timer=setTimeout(cacheDraft,400)
+  updateTools()
+}
+function snapshot(){return {doc,index,op,descIndex}}
+function begin(key=''){
+  const now=Date.now()
+  if(!key||merging!==key||now-lastUpdate>1100){
+    historyBack.push(structuredClone(snapshot()))
+    if(historyBack.length>60)historyBack.shift()
+  }
+  historyForward=[];merging=key;lastUpdate=now
+}
+function travel(undo){
+  const source=undo?historyBack:historyForward,dest=undo?historyForward:historyBack
+  if(!source.length)return
+  dest.push(snapshot())
+  const prev=source.pop()
+  doc=prev.doc;index=prev.index;op=prev.op;descIndex=prev.descIndex;merging=''
+  preview=false;$('#search').value='';folded.delete(eventNow().chapter);draw();changed()
+}
+function updateTools(){
+  $$('[data-act=undo]').forEach(b=>b.disabled=!historyBack.length)
+  $$('[data-act=redo]').forEach(b=>b.disabled=!historyForward.length)
+}
+function change(fn){
+  begin();fn();op=Math.max(0,Math.min(op,eventNow().options.length-1))
+  folded.delete(eventNow().chapter);draw();changed()
+}
+function go(n){
+  if(n<0||n>=doc.events.length)return
+  Branches.reset()
+  index=n;op=0;descIndex=0;merging=''
+  if($('#search').value&&!matches(eventNow(),$('#search').value))$('#search').value=''
+  const term=$('#search').value.trim().toLowerCase()
+  if(term){
+    descIndex=Math.max(0,descriptionRows(eventNow()).findIndex(r=>r.body.toLowerCase().includes(term)||r.group.when.toLowerCase().includes(term)))
+    op=Math.max(0,eventNow().options.findIndex(o=>optionText(o).toLowerCase().includes(term)))
+  }
+  else if(preview)descIndex=randomDescription()
+  folded.delete(eventNow().chapter);closeSide();draw();cacheDraft()
+}
+function optionText(o){
+  return [o.id,o.text,o.allow,o.visible,o.effect,Branches.searchable(o.effectBranches)].join(' ')
+}
+function matches(e,s){
+  const text=[e.id,e.title,...e.descriptions.flatMap(g=>[g.when,...g.texts]),e.speaker,e.portrait,e.art,e.artNote,e.condition,e.immediate,e.after,e.notes,e.source,
+    Branches.searchable(e.immediateBranches),Branches.searchable(e.afterBranches),
+    ...e.options.map(optionText)].join(' ')
+  return text.toLowerCase().includes(s.trim().toLowerCase())
+}
+function drawTree(scroll=false){
+  const term=$('#search').value.trim(), list=$('#tree')
+  const groups=[]
+  doc.events.forEach((e,n)=>{
+    if(term&&!matches(e,term))return
+    if(groups.at(-1)?.name!==e.chapter)groups.push({name:e.chapter,els:[]})
+    groups.at(-1).els.push(n)
+  })
+  $('#total').textContent=groups.reduce((a,g)=>a+g.els.length,0)
+  action('clear').innerHTML=term?ico('X'):'<kbd>/</kbd>'
+  action('fold').innerHTML=ico(folded.size===chapters().length?'ChevronsUpDown':'ChevronsDownUp')
+  list.innerHTML=groups.map(g=>{
+    const closed=folded.has(g.name)&&!term
+    return '<button class="chapter" data-act="chapter" data-n="'+g.els[0]+'" aria-expanded="'+!closed+'" title="'+esc(g.name)+'">'+ico(closed?'ChevronRight':'ChevronDown')+'<b>'+esc(g.name)+'</b><em>'+g.els.length+'</em></button>'+
+    (closed?'':g.els.map(n=>{
+      const e=doc.events[n],dialog=e.type==='对话事件',text=displayName(e)
+      const caption=text+(dialog&&e.speaker&&text!==e.speaker?' · '+e.speaker:'')
+      return '<button data-act="event" data-n="'+n+'" class="navItem '+(e.source?'nativeEvent ':'')+(index===n?'selected':'')+'" title="'+esc(e.id+' · '+caption+(e.source?'':'  '+(category[e.id[0]]||'')))+'">'+ico(dialog?'MessagesSquare':'FileText')+'<code>'+esc(e.id)+'</code><span>'+esc(caption)+'</span></button>'
+    }).join(''))
+  }).join('')||'<div class="empty">没有匹配的事件<br><button data-act="clear">清除搜索</button></div>'
+  if(scroll)list.querySelector('.selected')?.scrollIntoView({block:'nearest'})
+}
+function navState(){
+  action('prev').disabled=index===0;action('next').disabled=index===doc.events.length-1
+  $('#position').innerHTML='<b>'+String(index+1).padStart(2,'0')+'</b><span>/</span>'+doc.events.length
+}
+// 空值按发言人自动匹配。单独指定的肖像不改变姓名和背景。
+const portraitNames=new Map()
+for(const name of Object.keys(DATA.portraits)){
+  portraitNames.set(name,name)
+  const id=DATA.portraitIds[name]
+  if(id)portraitNames.set(id.toLowerCase(),name)
+}
+for(const [alias,name] of Object.entries(speakerAlias))portraitNames.set(alias,name)
+function portraitControls(e){
+  return '<label class="portraitField editOnly">'+ico('UserRound')+'<span>人物肖像</span>'+
+    '<input data-field="portrait" aria-label="人物肖像" aria-describedby="portraitHint" list="portraitChoices" autocomplete="off" spellcheck="false" value="'+esc(e.portrait)+'">'+
+    '<datalist id="portraitChoices">'+Object.keys(DATA.portraits).map(n=>'<option value="'+esc(DATA.portraitIds[n]||n)+'" label="'+esc(n)+'"></option>').join('')+
+    '<option value="blank" label="无肖像"></option></datalist>'+
+    '<small id="portraitHint" aria-live="polite"></small></label>'
+}
+function refreshPortrait(){
+  const e=eventNow(),pictureEl=$('#window .picture')
+  if(!pictureEl||e.type!=='对话事件')return
+  const input=$('[data-field=portrait]'),hint=$('#portraitHint')
+  const custom=(e.portrait||'').trim(),builtInScene=false
+  const key=custom||(builtInScene?'':e.speaker.trim())
+  const hidden=/^(blank|无肖像|无)$/i.test(key)
+  const person=!hidden&&portraitNames.get(key.toLowerCase())
+  const id=person&&DATA.portraitIds[person]
+  if(input){
+    input.placeholder=builtInScene?'默认使用场景自带人物':!custom&&id?'跟随说话人 · '+id:'可选，填写肖像 ID'
+    input.title='记录角色名或肖像 ID，供编写脚本时使用'
+    hint.textContent=person?(custom===person&&id?id:person):hidden?'无肖像':custom?'无内置预览':builtInScene?'场景自带':'角色名 / ID'
+    hint.classList.toggle('unknown',!!custom&&!hidden&&!person)
+  }
+  let face=pictureEl.querySelector('.portrait')
+  if(!person){face?.remove();return}
+  if(face?.alt===person)return
+  if(!face){face=new Image();face.className='portrait';pictureEl.append(face)}
+  face.alt=person
+  face.src=DATA.portraits[person]
+}
+function picture(e){
+  const talk=e.type==='对话事件'
+  const art=recognized(e.art)
+  const description=e.artNote||(!art?e.art:'')
+  const notice='<label class="artNote'+(description?'':' missing')+'" '+(preview?'':'title="直接输入配图说明"')+'>'+
+    '<span>'+ico('Image')+'配图说明</span>'+
+    '<textarea rows="1" data-field="artNote" placeholder="无插图" aria-label="配图说明" '+(preview?'readonly':'')+'></textarea>'+
+    (preview?'':ico('PencilLine'))+'</label>'
+  return '<div class="picture corners '+(art?'illustrated':'unillustrated')+'">'+
+    (art?'<img class="scene" alt="'+esc(e.art)+'" src="'+DATA.pictures[e.art]+'">':notice)+
+    (talk?'<div class="speak"><input data-field="speaker" list="speakers" value="'+esc(e.speaker)+'" placeholder="说话人" aria-label="说话人" '+(preview?'readonly':'')+'><datalist id="speakers">'+Object.keys(DATA.portraits).map(n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist></div>':'')+
+    '</div>'+(art&&description?notice:'')+(talk&&!preview?portraitControls(e):'')
+}
+function bodyMarkup(s){
+  if(!s)return '<span class="shade">点击输入事件正文…</span>'
+  return s.split('\n\n').map(p=>'<p>'+esc(p).replace(/^([^，。“！、（：\n]{1,8}：)/gm,'<span class="who">$1</span>').replace(/^(（[^\n]*?）)/gm,'<span class="aside">$1</span>')+'</p>').join('')
+}
+function descriptionRange(){
+  const {group,offset}=descriptionNow(),first=descIndex-offset
+  return descriptionLetter(first)+(group.texts.length>1?'–'+descriptionLetter(first+group.texts.length-1):'')
+}
+function randomDescription(another=false){
+  const {group,offset}=descriptionNow(),count=group.texts.length
+  if(count<2)return descIndex
+  const pick=another?(offset+1+Math.floor(Math.random()*(count-1)))%count:Math.floor(Math.random()*count)
+  return descIndex-offset+pick
+}
+function descriptionTitle({group,body},i){
+  return '描述 '+descriptionLetter(i)+(group.texts.length>1?' · 同组随机':'')+'\n'+(group.when||'无条件')+'\n'+body.slice(0,90)
+}
+function drawDescription(){
+  const rows=descriptionRows(eventNow())
+  const {group,body}=rows[descIndex],shared=group.texts.length>1
+  const tabs=rows.map((row,i)=>{
+    const letter=descriptionLetter(i),random=row.group.texts.length>1
+    return '<button data-act="desc" data-n="'+i+'" class="descTab'+(random?' pooled':'')+(row.offset?' joined':'')+'" aria-label="描述 '+letter+'" aria-pressed="'+(i===descIndex)+'" title="'+esc(descriptionTitle(row,i))+'">'+letter+'</button>'
+  }).join('')
+  const range=descriptionRange()
+  $('#description').innerHTML=preview&&rows.length===1?'':'<div class="descBar">'+
+    '<span>描述</span><div class="descTabs" role="group" aria-label="切换描述">'+tabs+'</div>'+
+    tool('descList','ChevronDown','全部描述','descList')+
+    (preview?'':'<button class="descAdd" data-act="descAdd" title="新增独立描述" aria-label="新增独立描述">'+ico('Plus')+'</button>')+
+    '<div class="space"></div>'+
+    (shared?'<button class="descRoll" data-act="descRoll" title="在 '+range+' 中随机换一条" aria-label="随机换一条">'+ico('Shuffle')+'随机</button>':'')+
+    (preview?'':'<button data-act="descRandom" title="在当前条件下添加一条随机文本">'+ico('Plus')+'随机文本</button>'+
+      tool('descMenu','Ellipsis','描述操作'))+'</div>'
+  $('.bodyText').value=body
+  $('.readText').innerHTML=bodyMarkup(body)
+  $('.readText').scrollTop=$('.bodyText').scrollTop=0
+}
+function sizeDescription(){
+  const list=$('.descTabs')
+  if(!list)return
+  const active=list.querySelector('[aria-pressed=true]'),more=action('descList')
+  more.hidden=true
+  more.hidden=list.scrollWidth<=list.clientWidth+1
+  const start=active.offsetLeft,end=start+active.offsetWidth
+  if(start<list.scrollLeft||end>list.scrollLeft+list.clientWidth)
+    list.scrollLeft=start-(list.clientWidth-active.offsetWidth)/2
+}
+function selectDescription(n,fromSide=false){
+  if(!descriptionRows(eventNow())[n])return
+  descIndex=n;merging=''
+  const left=$('.descTabs')?.scrollLeft||0
+  drawDescription()
+  if($('.descTabs'))$('.descTabs').scrollLeft=left
+  sizeCard()
+  if(fromSide)closed.delete('description')
+  drawSide()
+  const focus=fromSide?action('descPicker'):$('.descTab[aria-pressed=true]')
+  focus?.focus({preventScroll:true})
+  cacheDraft()
+}
+function choices(e){
+  return e.options.map((o,n)=>'<div class="choice '+(op===n&&!preview?'active':'')+'" data-n="'+n+'"><button class="letter editOnly" data-act="select" title="'+esc(o.id)+'">'+letter(n)+'</button>'+
+  '<textarea rows="1" data-field="text" aria-label="选项 '+letter(n)+'" placeholder="输入选项内容" '+(preview?'readonly':'')+'></textarea>'+tool('optMenu','Ellipsis','选项 '+letter(n)+' · '+o.id,'editOnly')+'</div>').join('')+
+  '<button class="addOption editOnly" data-act="add">'+ico('Plus')+'添加选项</button>'
+}
+function drawGame(){
+  const e=eventNow(),a=$('#window'),talk=e.type==='对话事件'
+  a.className=(talk?'talk ':'')+(e.options.length>3?'many ':'')+(preview?'preview':'')
+  a.innerHTML='<div class="frameInset"></div><div class="gameTitle"><svg class="gem"><use href="#ico-brand"/></svg>'+
+    '<input data-field="title" aria-label="事件标题" placeholder="事件标题" '+(preview?'readonly':'')+'>'+
+    '<button class="eid editOnly" data-act="info" title="'+esc(e.id)+' · 事件编号与备注">'+esc(e.id)+'</button>'+
+    (e.source?tool('source','FileText','查看原始事件脚本','editOnly'):'')+
+    tool('info','NotebookPen','编辑配图说明与事件备注', 'editOnly '+(e.notes||e.artNote?'hasNote':''))+
+    tool('eventMenu','Ellipsis','事件操作','editOnly')+'</div><div class="eventline"></div>'+
+    '<div class="gameMain">'+picture(e)+'<div id="description"></div><div class="lower"><div class="copyBox"><div class="readText"></div>'+
+    '<textarea class="bodyText" data-field="body" aria-label="事件正文" placeholder="点击输入事件正文…" '+(preview?'hidden':'')+'></textarea></div><div class="buttons">'+choices(e)+'</div></div></div>'
+  if(talk)refreshPortrait()
+  $('[data-field=title]').value=e.title
+  const note=$('[data-field=artNote]')
+  if(note)note.value=e.artNote||(!recognized(e.art)?e.art:'')
+  drawDescription()
+  $('.readText').onscroll=bodyScroll
+  $$('.choice textarea').forEach((t,n)=>t.value=e.options[n].text)
+  action('normal').classList.toggle('on',!talk);action('dialogue').classList.toggle('on',talk)
+  action('preview').classList.toggle('on',preview)
+  action('preview').innerHTML=ico(preview?'PencilLine':'Eye')+(preview?'返回编辑':'预览')
+  action('normal').disabled=action('dialogue').disabled=preview
+  $('#desk').scrollTop=0
+  sizeCard()
+}
+function fit(t){
+  const keep=t.scrollTop
+  t.style.height='0';t.style.height=(t.scrollHeight+(t.classList.contains('box')?2:0))+'px'
+  if(keep)t.scrollTop=keep
+}
+function bodyScroll(){
+  const v=$('.readText'),box=$('.copyBox')
+  const max=v.scrollHeight-v.clientHeight
+  box.classList.toggle('overflow',max>1)
+  box.classList.toggle('more',max>1&&v.scrollTop<max-1)
+  const h=max>1?Math.max(18,Math.floor((v.clientHeight-10)*v.clientHeight/v.scrollHeight)):0
+  box.style.setProperty('--h',h+'px')
+  box.style.setProperty('--y',(5+(v.clientHeight-10-h)*v.scrollTop/Math.max(1,max))+'px')
+}
+function sizeCard(){
+  if(!$('.copyBox'))return
+  sizeDescription()
+  const note=$('[data-field=artNote]')
+  if(note)fit(note)
+  $$('.choice textarea').forEach(fit)
+  const horizontal=getComputedStyle($('.lower')).display==='grid'
+  const overhead=$('#window').offsetHeight-$('.lower').offsetHeight+(horizontal?0:$('.buttons').offsetHeight+12)
+  $('#window').style.setProperty('--fixed',(overhead+2)+'px')
+  bodyScroll()
+}
+function choose(n,focus=false,fromSide=false){
+  if((preview&&!fromSide)||!eventNow().options[n])return
+  if(n!==op||fromSide){
+    Branches.reset()
+    op=n;merging=''
+    $$('.choice').forEach((el,i)=>el.classList.toggle('active',!preview&&n===i))
+    $$('.choice')[n].scrollIntoView({block:'nearest'})
+    if(fromSide)closed.delete('option')
+    drawSide(true)
+    const section=$('[data-group=option]')
+    if(section.offsetHeight<=$('#right').clientHeight)section.scrollIntoView({block:'nearest'})
+    else section.querySelector('.row').scrollIntoView({block:'nearest'})
+    if(fromSide){
+      action('options').focus({preventScroll:true})
+      cacheDraft()
+    }
+  }
+  if(focus)$$('.choice textarea')[op].focus()
+}
+const labels={condition:'事件触发条件',visible:'选项条件',allow:'允许条件',immediate:'立刻效果',effect:'选项效果',after:'后续效果'}
+const hints={condition:'何时触发这个事件？',visible:'始终显示',allow:'始终允许选择',immediate:'事件打开时发生什么？',effect:'选择后发生什么？',after:'选项结算后直接执行，可写延时和跳转'}
+const afterHelp={after:'选项结算后直接执行。需要条件判断时，点「添加分支」。'}
+const closed=new Set()
+function links(key,value){
+  if(!['effect','after','immediate'].includes(key))return ''
+  const ids=new Set(value.match(/[a-zA-Z_0-9]+(?:[.·-][a-zA-Z_0-9]+)*/g)||[])
+  const targets=[]
+  for(const id of ids){
+    let n=doc.events.findIndex(x=>x.id===id)
+    if(n<0)n=doc.events.findIndex(x=>x.id.startsWith(id+'·')||x.id.endsWith('·'+id))
+    if(n>=0&&n!==index&&!targets.includes(n))targets.push(n)
+  }
+  if(!targets.length)return ''
+  const all=targets.length>1,x=doc.events[targets[0]]
+  const label=all?targets.length+' 个关联':x.id.length>12?'…'+x.id.slice(-10):x.id
+  return '<button type="button" class="jumpLink" title="'+esc(all?'查看关联事件':'跳转到 '+x.id+' · '+x.title)+'" data-act="'+(all?'links':'event')+'" data-n="'+targets.join(',')+'">'+esc(label)+ico('ArrowUpRight')+'</button>'
+}
+function drawSide(keep=false){
+  const side=$('#right'),e=eventNow(),o=optionNow(),scroll=keep?side.scrollTop:0
+  const {group,body}=descriptionNow(),shared=group.texts.length>1
+  function section(id,icon,name,content,controls=''){
+    const folded=closed.has(id)
+    return '<section class="block'+(folded?' closed':'')+'" data-group="'+id+'"><div class="row">'+ico(icon)+'<h2>'+name+'</h2><div class="space"></div>'+controls+
+      '<button class="tool" data-act="collapse" aria-expanded="'+!folded+'" aria-label="展开或收起'+name+'" title="展开或收起'+name+'">'+ico(folded?'ChevronDown':'ChevronUp')+'</button></div>'+content+'</section>'
+  }
+  function field(key){
+    const per=optKeys.includes(key),enabled=!per||!!o,val=(per?o:e)?.[key]||''
+    const fx=['immediate','effect','after'].includes(key)
+    const multi=fx&&Branches.listFor(key).length>0
+    const label=multi?'共用效果':labels[key]
+    return '<div class="field'+(fx?' fx':'')+'"><label class="fieldLabel" for="f_'+key+'">'+label+
+      (afterHelp[key]?'<small class="scriptHint" title="'+afterHelp[key]+'">after</small>':'')+
+      (fx&&enabled&&!multi?Branches.addButton(key):'')+
+      links(key,val)+
+      (enabled&&fx?Branches.wideButton(key,multi):enabled&&!preview?'<button class="expandField" data-act="editField" data-key="'+key+'" title="展开编辑">'+ico('Expand')+'</button>':'')+
+      '</label><textarea rows="1" class="box" id="f_'+key+'" data-field="'+key+'" '+(enabled&&!preview?'':'disabled')+' placeholder="'+(multi?'在各分支之前执行，可留空':enabled?hints[key]:'此窗口没有选项')+'"></textarea></div>'+
+      (multi?Branches.render(key):'')
+  }
+  const picker=(act,label,text)=>'<button class="optPicker" data-act="'+act+'" title="'+esc(text)+'" aria-label="切换'+label+'" aria-haspopup="true">'+label+ico('ChevronDown')+'</button>'
+  const descControls=(shared?'<small class="descRule" title="这组随机文本共用一个条件"><b>'+descriptionRange()+'</b> 共用</small>':'')+
+    picker('descPicker','描述 '+descriptionLetter(descIndex),body||'空描述')
+  const descField='<div class="field"><textarea id="descWhen" class="box" data-field="descWhen" aria-label="描述条件" rows="1" placeholder="留空表示不限条件" '+(preview?'disabled':'')+'></textarea>'+
+    (preview?'':tool('descEdit','Expand','展开编辑描述条件'))+'</div>'
+  if(!Branches.drawEditor())side.innerHTML=section('description','FileText','描述条件',descField,descControls)+
+    section('event','ListFilter','共用条件与效果',field('condition')+field('immediate'))+
+    section('option','MessagesSquare','选项条件与效果',field('visible')+field('allow')+field('effect'),
+      o?picker('options','选项 '+letter(op),o.id+' '+o.text):'<small class="noOptions">无选项</small>')+
+    section('after','Zap','接续效果',field('after'))
+  $$('#right textarea[data-field]').forEach(t=>{
+    const key=t.dataset.field;t.value=key==='descWhen'?group.when:(optKeys.includes(key)?o:e)?.[key]||''
+  })
+  Branches.fill()
+  sizeSide()
+  side.scrollTop=scroll
+}
+function sizeSide(){
+  const side=$('#right')
+  side.classList.toggle('tight',innerHeight<=830 || (innerHeight<=935&&side.clientWidth<335))
+  $$('#right textarea,#treeEditor textarea').forEach(fit)
+}
+function draw(){
+  $('#project span').textContent=doc.title
+  document.title=doc.title+' · 群星事件工坊'
+  drawTree(true);drawGame();drawSide();navState();updateTools()
+}
+function closeSide(){
+  $('#shade').hidden=true;$('#left').classList.remove('open');$('#right').classList.remove('open')
+}
+function openSide(side){
+  $('#shade').hidden=false;$('#'+side).classList.add('open')
+  if(side==='right')sizeSide()
+  else drawTree(true)
+}
+function editBody(ev){
+  if(preview)return
+  const t=$('.bodyText'),v=$('.readText'),p=ev.target.closest('p')
+  let caret=t.value.length
+  if(p){
+    const pt=document.caretPositionFromPoint?.(ev.clientX,ev.clientY)
+    const r=document.createRange();r.selectNodeContents(p)
+    if(pt&&p.contains(pt.offsetNode))r.setEnd(pt.offsetNode,pt.offset)
+    caret=r.toString().length
+    for(const el of v.children){if(el===p)break;caret+=el.textContent.length+2}
+  }
+  t.focus({preventScroll:true});t.setSelectionRange(caret,caret)
+  t.scrollTop=v.scrollTop*Math.max(0,t.scrollHeight-t.clientHeight)/Math.max(1,v.scrollHeight-v.clientHeight)
+}
+function onEdit(ev){
+  const t=ev.target,k=t.dataset.field
+  if(t.dataset.bfield)return Branches.edit(t)
+  if(!k||preview)return
+  const n=k==='text'?Number(t.closest('.choice').dataset.n):op
+  const desc=k==='body'||k==='descWhen'?descriptionNow():null
+  const target=desc?desc.group:k==='text'||optKeys.includes(k)?eventNow().options[n]:eventNow()
+  const field=k==='descWhen'?'when':k
+  if(!target||(k==='body'?desc.body:target[field])===t.value)return
+  begin([index,desc?descIndex:n,k].join('/'))
+  if(k==='body'){
+    target.texts[desc.offset]=t.value
+    // 正文预览决定窗口高度。输入时同步尺寸，避免失焦时标签在按下和松开鼠标之间移位。
+    $('.readText').innerHTML=bodyMarkup(t.value)
+  }else target[field]=t.value
+  if(k==='title'||k==='speaker'||(desc&&$('#search').value))drawTree()
+  if(k==='speaker'||k==='portrait'){refreshPortrait();sizeCard()}
+  if(k==='artNote'){
+    t.closest('.artNote').classList.toggle('missing',!t.value)
+    $('.gameTitle .tool[data-act=info]').classList.toggle('hasNote',!!(target.notes||target.artNote))
+    sizeCard()
+  }else if(k==='text'){
+    sizeCard()
+    if(n===op&&action('options'))action('options').title=target.id+' '+target.text
+  }else if(t.closest('#treeEditor')){
+    fit(t)
+    if($('#search').value)drawTree()
+  }else if(t.closest('#right')){
+    fit(t)
+    if(['immediate','after','effect'].includes(k)){
+      const label=t.previousElementSibling
+      label.querySelector('.jumpLink')?.remove()
+      label.querySelector('.expandField')?.insertAdjacentHTML('beforebegin',links(k,t.value))
+    }
+  }
+  changed()
+}
+function onBlur(ev){
+  const t=ev.target,k=t.dataset.field
+  if(k==='body'){
+    const v=$('.readText')
+    v.scrollTop=t.scrollTop*Math.max(0,v.scrollHeight-v.clientHeight)/Math.max(1,t.scrollHeight-t.clientHeight)
+    bodyScroll()
+  }
+  if(k==='body'||k==='descWhen'){
+    const rows=descriptionRows(eventNow())
+    if(k==='body'&&action('descPicker'))action('descPicker').title=t.value||'空描述'
+    $$('.descTab').forEach((tab,i)=>{if(rows[i])tab.title=descriptionTitle(rows[i],i)})
+  }
+}
+
+
+'use strict'
+// 路径只用于当前视图。0/w1/2 表示第一条分支、第二个候选项、第三条子分支。
+const Branches=(()=>{
+  const state=new WeakMap(),folds=new WeakSet()
+  const owner=key=>key==='effect'?optionNow():eventNow()
+  const listFor=key=>owner(key)?.[key+'Branches']||[]
+  const expanded=(b,i)=>state.get(b)??(i===0)
+  const canFollow=b=>conditionalKind(b?.kind)
+  const child=(base,n)=>base?base+'/'+n:String(n)
+  const parent=path=>path.split('/').slice(0,-1).join('/')
+  const level=path=>path.split('/').filter(s=>s&&!s.startsWith('w')).length
+  const scopeName=k=>k==='effect'?'选项 '+letter(op)+' · 效果':labels[k]
+  let view=null,sideScroll=0
+  function resolve(key,path){
+    let list=listFor(key),part=owner(key),b,index,item,holder
+    if(path)for(const s of path.split('/')){
+      if(s[0]==='w'){
+        item=+s.slice(1);part=b?.items[item]
+      }else{
+        holder=part;list=b?part.children||[]:list
+        index=+s;b=part=list[index];item=undefined
+      }
+      if(!part)return null
+    }
+    return {key,path,list,part,b,index,item,holder}
+  }
+  const context=el=>resolve(el.closest('[data-scope]').dataset.scope,el.closest('[data-path]')?.dataset.path||'')
+  const name=c=>c.item!=null?'候选 '+letter(c.item):c.b?numbered(c.index)+' '+branchKinds[c.b.kind]:scopeName(c.key)
+  function text(b){
+    if(b.kind==='random_list')return b.items.length+' 项 · '+b.items.map(p=>p.value||'?').join(' / ')
+    const lead=b.kind==='random'?b.value+'% · ':!b.kind?'权重 '+b.value+' · ':''
+    return lead+([b.when,b.effect].filter(Boolean).join(' → ')||(b.children?b.children.length+' 个子分支':'待填写'))
+  }
+  function searchable(list){
+    return list.map(b=>[branchKinds[b.kind],b.when,b.effect,b.value,searchable(b.items||[]),searchable(b.children||[])].join(' ')).join(' ')
+  }
+  function input(field,label,hint,number=false){
+    const attrs=' data-bfield="'+field+'" placeholder="'+hint+'" aria-label="'+label+'" '+(preview?'readonly':'')
+    return '<div class="branchInput'+(number?' numeric':'')+'"><span>'+label+'</span>'+
+      (number?'<input autocomplete="off"'+attrs+'>':'<textarea rows="1" class="box"'+attrs+'></textarea>')+'</div>'
+  }
+  function addButton(key,path=''){
+    return preview||level(path)>=maxBranchDepth?'':'<button class="branchAdd" data-scope="'+key+'" data-path="'+path+'" data-act="branchAdd" aria-label="'+labels[key]+(path?'添加子分支':'添加分支')+'">'+ico('Plus')+(path?'添加子分支':'添加分支')+'</button>'
+  }
+  const addWeight=()=>preview?'':'<button data-act="weightAdd" class="weightAdd">'+ico('Plus')+'添加候选项</button>'
+  const drill=()=>tool('branchEnter','ChevronRight','进入编辑')
+  const options=item=>preview?'':tool(item?'weightMenu':'branchMenu','Ellipsis',item?'候选项操作':'分支操作')
+  function fields(part){
+    if(!part.kind)return input('value','权重','1',true)+input('when','候选条件','留空表示始终参与')+input('effect','候选效果','抽中后执行什么？')
+    return (conditionalKind(part.kind)?input('when','条件','满足什么条件？'):'')+
+      (part.kind==='random'?input('value','概率 (%)','0–100',true):'')+
+      input('effect','效果',part.children?'在子分支之前执行，可留空':'执行什么？')
+  }
+  function children(key,path,part,depth){
+    if(part.children?.length&&depth<2)return render(key,path,part.children,depth+1)
+    if(!part.children?.length&&preview)return ''
+    return '<div class="branchTools nestedTools">'+(part.children?.length?
+      '<button class="deeper" data-act="branchEnter">'+ico('ListTree')+part.children.length+' 个子分支 · 进入编辑</button>':'')+
+      '<div class="space"></div>'+addButton(key,path)+'</div>'
+  }
+  function editor(key,path,b,depth){
+    if(b.kind!=='random_list')return fields(b)+children(key,path,b,depth)
+    return b.items.map((p,j)=>{
+      const w=child(path,'w'+j)
+      return '<div class="weighted" data-path="'+w+'" data-weight="'+j+'"><div class="weightHead">'+
+        '<b>'+letter(j)+'</b>'+input('value','权重','1',true)+'<div class="space"></div>'+drill()+options(true)+'</div>'+
+        input('when','候选条件','留空表示始终参与')+input('effect','候选效果','抽中后执行什么？')+
+        children(key,w,p,depth)+'</div>'
+    }).join('')+addWeight()
+  }
+  function render(key,base='',list=listFor(key),depth=1){
+    if(!list.length)return ''
+    return '<div class="'+(base?'nestedList':'branchList field')+'" data-scope="'+key+'" data-path="'+base+'"><div class="branchTools"><small>'+list.length+(base?' 个子分支':' 个分支')+'</small>'+
+      '<button data-act="branchAll">'+(list.every(expanded)?'全部收起':'全部展开')+'</button><div class="space"></div>'+addButton(key,base)+'</div>'+
+      list.map((b,i)=>{
+        const open=expanded(b,i),path=child(base,i)
+        return '<div class="branch'+(continuation(b.kind)?' chained':'')+'" data-path="'+path+'" data-branch="'+i+'" data-kind="'+b.kind+'">'+
+          '<div class="branchHead"><button class="branchToggle" data-act="branchToggle" aria-expanded="'+open+'">'+
+          ico(open?'ChevronDown':'ChevronRight')+'<b>'+numbered(i)+'</b>'+branchKinds[b.kind]+
+          '<small class="truncate" title="'+esc(text(b))+'">'+(open?'':esc(text(b)))+'</small></button>'+
+          drill()+options(false)+'</div>'+(open?'<div class="branchBody">'+editor(key,path,b,depth)+'</div>':'')+'</div>'
+      }).join('')+'</div>'
+  }
+  function crumbs(key,path){
+    let p=''
+    return '<div class="crumbs">'+['',...(path?path.split('/'):[])].map(s=>{
+      p=child(p,s)
+      return (p?ico('ChevronRight'):'')+'<button data-act="branchNav" data-to="'+p+'" '+(path===p?'aria-current="page"':'')+'>'+name(resolve(key,p))+'</button>'
+    }).join('')+'</div>'
+  }
+  function wideButton(key,showLabel=false){
+    return '<button class="expandField branchWide" data-act="branchWide" data-scope="'+key+'" title="展开效果树" aria-label="展开'+labels[key]+'树">'+ico('ListTree')+(showLabel?'效果树':'')+'</button>'
+  }
+  function detail(c,wide){
+    const {key,path,b,part,item}=c,weighted=item!=null
+    const list=b?part.kind==='random_list'?part.items:part.children||[]:listFor(key)
+    const title='<div class="nodeTitle row"><h2>'+(b?name(c):'共用效果')+'</h2>'+
+      (b&&!weighted?'<code>'+b.kind+'</code>':'')+'<div class="space"></div>'+
+      (b&&!weighted&&!preview?'<button data-act="branchType" class="optPicker">类型'+ico('ChevronDown')+'</button>':'')+
+      (b?options(weighted):'')+'</div>'
+    const isLottery=part.kind==='random_list'
+    const content=b?(isLottery?'':fields(part)):'<textarea class="box" id="treeCommon" data-field="'+key+'" aria-label="共用效果" placeholder="在各分支之前执行，可留空" '+(preview?'readonly':'')+'></textarea>'
+    const sub='<div class="nodeSub row"><strong>'+(isLottery?'随机候选项':b?'子分支':'效果分支')+'</strong><small>'+list.length+'</small><div class="space"></div>'+
+      (isLottery?addWeight():addButton(key,path))+'</div>'
+    const rows=list.map((x,i)=>{
+      const to=child(path,isLottery?'w'+i:i)
+      return '<div class="nodeChild" data-kind="'+(x.kind||'weight')+'" data-path="'+to+'"><button data-act="branchEnter">'+
+        '<span>'+name(resolve(key,to))+'</span><small class="truncate">'+esc(text(x))+'</small>'+ico('ChevronRight')+'</button>'+options(isLottery)+'</div>'
+    }).join('')
+    return '<div class="nodeDetail" data-scope="'+key+'" data-path="'+path+'">'+title+content+
+      (wide?sub+rows:editorChildren())+'</div>'
+    function editorChildren(){
+      return isLottery?editor(key,path,part,1):children(key,path,part,1)
+    }
+  }
+  function outline(key,base='',list=listFor(key)){
+    return list.map((b,i)=>{
+      const path=child(base,b.kind?i:'w'+i),kids=b.kind==='random_list'?b.items:b.children
+      const folded=folds.has(b),title=name(resolve(key,path)),s=text(b)
+      return '<div class="twig" data-kind="'+(b.kind||'weight')+'" data-path="'+path+'"><div class="twigRow'+(view.path===path?' selected':'')+'">'+
+        (kids?.length?'<button data-act="treeFold" aria-label="折叠或展开'+title+'" aria-expanded="'+!folded+'">'+ico(folded?'ChevronRight':'ChevronDown')+'</button>':'<i></i>')+
+        '<button data-act="branchEnter" title="'+esc(s)+'"><span>'+title+'</span><small class="truncate">'+esc(s)+'</small></button></div>'+
+        (kids?.length&&!folded?'<div class="twigs">'+outline(key,path,kids)+'</div>':'')+'</div>'
+    }).join('')
+  }
+  function refreshTree(){
+    const tree=$('#effectTree')
+    if(!tree)return
+    const top=tree.scrollTop,left=tree.scrollLeft,key=view.key
+    tree.innerHTML='<button class="treeRoot'+(!view.path?' selected':'')+'" data-act="branchNav" data-to="">'+ico('Zap')+'共用效果</button>'+outline(key)
+    tree.scrollTop=top;tree.scrollLeft=left
+  }
+  function drawEditor(){
+    const box=$('#treeEditor'),side=$('#right')
+    if(view&&(eventNow().id!==view.event||optionNow()?.id!==view.option||doc.title!==view.docTitle))view=null
+    while(view?.path&&!resolve(view.key,view.path))view.path=parent(view.path)
+    if(view&&!view.path&&!view.wide)view=null
+    box.hidden=!view?.wide
+    $('main').inert=$('#top').inert=$('#shade').inert=!!view?.wide
+    const scroll=$('#effectTree')?.scrollTop||0
+    box.innerHTML=''
+    if(!view)return false
+    const {key,path,wide}=view,c=resolve(key,path)
+    const trail=crumbs(key,path)
+    if(!wide){
+      side.innerHTML='<div class="drillHead row">'+tool('branchBack','ChevronLeft','返回上一级')+trail+wideButton(key)+'</div><div class="block drilled">'+detail(c,false)+'</div>'
+      return true
+    }
+    box.innerHTML='<div class="treePanel"><div class="treeBar row">'+ico('ListTree')+'<h2>效果'+(preview?'预览':'编辑器')+'</h2><span class="truncate">'+esc(eventNow().id+'　'+displayName(eventNow()))+'</span><div class="space"></div>'+
+      (preview?'':tool('undo','Undo2','撤销')+tool('redo','Redo2','重做'))+
+      '<button class="primary" data-act="branchClose">'+ico('Check')+(preview?'关闭':'完成')+'</button></div>'+
+      '<div class="treePanes"><div class="treeLeft" data-scope="'+key+'"><div class="treeLabel row"><strong>'+scopeName(key)+'</strong><div class="space"></div>'+
+      tool('treeAll','ChevronsUpDown','展开全部')+tool('treeNone','ChevronsDownUp','收起全部')+'</div><div id="effectTree"></div></div>'+
+      '<div class="treeRight">'+trail+detail(c,true)+'</div></div></div>'
+    refreshTree()
+    $('#effectTree').scrollTop=scroll
+    $('#effectTree .selected')?.scrollIntoView({block:'nearest',inline:'nearest'})
+    updateTools()
+    return false
+  }
+  function refreshLink(t){
+    const box=t.parentElement
+    box.querySelector('.jumpLink')?.remove()
+    box.insertAdjacentHTML('beforeend',links('effect',t.value))
+  }
+  function fill(){
+    if($('#treeCommon'))$('#treeCommon').value=owner(view.key)[view.key]
+    for(const t of $$('#right [data-bfield],#treeEditor [data-bfield]')){
+      const field=t.dataset.bfield
+      t.value=context(t).part[field]
+      if(field==='effect')refreshLink(t)
+    }
+    for(const bar of $$('.crumbs')){
+      bar.scrollLeft=bar.scrollWidth;bar.scrollTop=bar.scrollHeight
+    }
+  }
+  function edit(t){
+    if(preview)return
+    const {key,path,part}=context(t),field=t.dataset.bfield
+    if(part[field]===t.value)return
+    begin([index,op,key,path,field].join('/'))
+    part[field]=t.value
+    if(t.tagName==='TEXTAREA')fit(t)
+    if(field==='effect')refreshLink(t)
+    if($('#search').value)drawTree()
+    refreshTree();changed()
+  }
+  function reveal(key,path,focus=false){
+    const card=$('#right [data-scope="'+key+'"] :is(.branch,.weighted)[data-path="'+path+'"]')
+    if(!card)return false
+    card.firstElementChild.scrollIntoView({block:'nearest'})
+    if(focus)card.querySelector('[data-bfield]')?.focus()
+    return true
+  }
+  function navigate(key,path,wide=false){
+    if(!view)sideScroll=$('#right').scrollTop
+    const last=view
+    const returnToDrill=wide&&(last?.wide?last.returnToDrill:!!last)
+    view=wide||path?{key,path,wide,returnToDrill,event:eventNow().id,option:optionNow()?.id,docTitle:doc.title}:null
+    for(let p=path;p;p=parent(p)){
+      const part=resolve(key,p).part
+      folds.delete(part);state.set(part,true)
+    }
+    merging=''
+    drawSide(wide)
+    if(wide)$('#treeEditor .crumbs [aria-current]')?.focus({preventScroll:true})
+    else if(view)$('#right [data-act=branchBack]').focus({preventScroll:true})
+    else{
+      $('#right').scrollTop=sideScroll
+      if(last?.path)reveal(key,last.path.split('/')[0])
+    }
+  }
+  function back(){
+    if(!view)return false
+    const {key,path,wide}=view
+    navigate(key,wide?(view.returnToDrill?path:''):parent(path))
+    return true
+  }
+  function update(key,fn,path,focus=false){
+    begin();fn()
+    if($('#search').value)drawTree()
+    changed()
+    if(view?.wide||view&&(!path||!path.startsWith(view.path+'/'))){
+      navigate(key,path,!!view?.wide)
+      if(focus)$(view?.wide?'#treeEditor .nodeDetail [data-bfield]':'#right .nodeDetail [data-bfield]')?.focus()
+    }else{
+      drawSide(true)
+      if(!reveal(key,path,focus)&&focus&&path){
+        navigate(key,path)
+        $('#right .nodeDetail [data-bfield]')?.focus()
+      }
+    }
+  }
+  function create(kind){
+    const b=newBranch(kind)
+    if(kind==='random_list')b.items=[newWeighted(),newWeighted()]
+    state.set(b,true)
+    return b
+  }
+  function add(button){
+    const {key,path,part}=context(button)
+    if(level(path)>=maxBranchDepth)return
+    const list=path?part.children||[]:listFor(key)
+    menu(button,Object.entries(branchKinds).map(([kind,name])=>[
+      kind.startsWith('random')?'Shuffle':'Plus',name,()=>{
+        update(key,()=>{
+          if(path)part.children=list
+          list.push(create(kind))
+        },child(path,list.length),true)
+      },continuation(kind)&&!canFollow(list.at(-1))
+    ]))
+  }
+  function type(button){
+    const {key,path,list,index:i,b}=context(button)
+    menu(button,Object.entries(branchKinds).map(([kind,name])=>{
+      const blocked=continuation(kind)&&!canFollow(list[i-1])||continuation(list[i+1]?.kind)&&!conditionalKind(kind)
+      const replace=()=>{
+        const next=create(kind)
+        if(kind!=='random_list'&&b.kind!=='random_list'){
+          next.effect=b.effect
+          if(b.children)next.children=b.children
+          if(conditionalKind(kind))next.when=b.when
+        }else if(kind==='random_list'){
+          next.items[0].effect=b.effect;next.items[0].when=b.when
+          if(b.children)next.items[0].children=b.children
+        }else{
+          const first=b.items[0]
+          next.effect=first.effect
+          if(first.children)next.children=first.children
+          if(conditionalKind(kind))next.when=first.when
+        }
+        update(key,()=>list[i]=next,path)
+      }
+      return [kind===b.kind?'Check':'ChevronRight',name,()=>{
+        const warn=b.kind==='random_list'?'仅保留第一个候选项的效果和子分支。其他候选项及所有权重会移除。':
+          b.when&&!conditionalKind(kind)&&kind!=='random_list'?'切换后会移除当前条件。':b.kind==='random'?'切换后会移除当前概率。':''
+        if(warn)ask('改为'+name,'<p>'+warn+'</p>','切换',replace)
+        else replace()
+      },blocked||kind===b.kind]
+    }))
+  }
+  function toggle(button,all=false){
+    const {key,path,index:i,b,part}=context(button)
+    const top=button.getBoundingClientRect().top
+    if(all){
+      const list=path?part.children:listFor(key),open=!list.every(expanded)
+      list.forEach(x=>state.set(x,open))
+    }else state.set(b,!expanded(b,i))
+    drawSide(true)
+    const wrap=$('#right [data-scope="'+key+'"]'+(all?'[data-path="'+path+'"]:is(.branchList,.nestedList)':' [data-path="'+path+'"].branch'))
+    const next=wrap.querySelector(all?'[data-act=branchAll]':'.branchToggle')
+    $('#right').scrollTop+=next.getBoundingClientRect().top-top
+    next.focus({preventScroll:true})
+  }
+  function controls(button){
+    const {key,path,list,index:i,b,holder}=context(button)
+    const base=parent(path),at=n=>child(base,n)
+    const paired=continuation(list[i+1]?.kind)
+    let first=i,last=i
+    while(first>0&&continuation(list[first].kind))first--
+    while(continuation(list[last+1]?.kind))last++
+    function moveGroup(d){
+      if(d<0?first===0:last===list.length-1)return null
+      let to=d<0?first-1:first+1
+      if(d<0)while(to>0&&continuation(list[to].kind))to--
+      else for(let j=last+2;continuation(list[j]?.kind);j++)to++
+      return ()=>update(key,()=>list.splice(to,0,...list.splice(first,last-first+1)),at(to+i-first))
+    }
+    function swap(d){
+      const j=i+d
+      if(j<first||j>last||!canFollow(b)||!canFollow(list[j]))return null
+      return ()=>update(key,()=>{
+        const a=list[j]
+        list[j]={...b,kind:a.kind};list[i]={...a,kind:b.kind}
+        state.set(list[j],true)
+      },at(j))
+    }
+    const chain=first!==last,up=chain?swap(-1):moveGroup(-1),down=chain?swap(1):moveGroup(1)
+    function insert(kind){
+      update(key,()=>list.splice(i+1,0,create(kind)),at(i+1),true)
+    }
+    function copy(){
+      const group=structuredClone(list.slice(first,last+1))
+      state.set(group[i-first],true)
+      update(key,()=>list.splice(last+1,0,...group),at(last+1+i-first))
+    }
+    function copyCondition(){
+      const next=structuredClone(b)
+      next.kind='else_if';state.set(next,true)
+      update(key,()=>list.splice(i+1,0,next),at(i+1))
+    }
+    const del=()=>ask('删除分支 '+numbered(i),'<p>确定删除这条分支及其全部子分支？'+(b.kind==='if'&&paired?'后一条将改为'+(list[i+1].kind==='else'?'无条件执行':'条件执行')+'。':'')+'</p>','删除',()=>{
+      update(key,()=>{
+        list.splice(i,1)
+        if(b.kind==='if'&&paired)list[i].kind=list[i].kind==='else'?'always':'if'
+        if(base&&!list.length)delete holder.children
+      },list.length>1?at(Math.min(i,list.length-2)):base)
+    },{danger:true})
+    menu(button,[
+      ...(chain&&canFollow(b)?[['Copy','复制为否则如果',copyCondition]]:[]),
+      ['Copy',chain?'复制整组':'复制分支',copy],
+      ['ArrowUp','上移分支',up,!up],['ArrowDown','下移分支',down,!down],
+      ...(chain&&first>0?[['ArrowUp','上移整组',moveGroup(-1)]]:[]),
+      ...(chain&&last<list.length-1?[['ArrowDown','下移整组',moveGroup(1)]]:[]),
+      ...(canFollow(b)?[['Plus','在下方插入否则如果',()=>insert('else_if')]]:[]),
+      ...(canFollow(b)&&!paired?[['Plus','在下方插入否则',()=>insert('else')]]:[]),
+      null,['Trash2','删除分支',del,false,'dangerText']
+    ])
+  }
+  function weights(button,add=false){
+    const {key,path,b,item:j}=context(button),items=b.items
+    const at=n=>child(add?path:parent(path),'w'+n)
+    if(add)return update(key,()=>items.push(newWeighted()),at(items.length),true)
+    const shift=d=>()=>update(key,()=>items.splice(j+d,0,...items.splice(j,1)),at(j+d))
+    const del=()=>update(key,()=>items.splice(j,1),at(Math.min(j,items.length-2)))
+    menu(button,[
+      ['Copy','复制候选项',()=>update(key,()=>items.splice(j+1,0,structuredClone(items[j])),at(j+1))],
+      ['ArrowUp','上移候选项',shift(-1),!j],['ArrowDown','下移候选项',shift(1),j===items.length-1],
+      ['Trash2','删除候选项',()=>items[j].children?ask('删除候选项','<p>同时删除这项下的全部子分支？</p>','删除',del,{danger:true}):del(),items.length===1,'dangerText']
+    ])
+  }
+  function foldAll(open){
+    function visit(list){
+      for(const b of list){
+        if(open)folds.delete(b);else folds.add(b)
+        visit(b.items||[]);visit(b.children||[])
+      }
+    }
+    visit(listFor(view.key));refreshTree()
+  }
+  const actions={branchAdd:add,branchToggle:toggle,branchAll:b=>toggle(b,true),branchMenu:controls,
+    weightMenu:weights,weightAdd:b=>weights(b,true),branchType:type,
+    branchEnter:b=>{const {key,path}=context(b);navigate(key,path,!!view?.wide)},
+    branchNav:b=>navigate(view.key,b.dataset.to,view.wide),branchBack:back,branchClose:back,
+    branchWide:b=>{const key=b.dataset.scope;navigate(key,view?.path||(listFor(key).length?'0':''),true)},
+    treeAll:()=>foldAll(true),treeNone:()=>foldAll(false),
+    treeFold:b=>{const {part}=context(b);if(folds.has(part))folds.delete(part);else folds.add(part);refreshTree()}}
+  return {actions,edit,fill,render,addButton,searchable,listFor,wideButton,drawEditor,back,reset:()=>view=null}
+})()
+
+
+'use strict'
+const Revisions=(()=>{
+  const mark='群星事件工坊修订 v1',end='群星事件工坊修订结束'
+  const markers=kind=>kind==='script'?['# '+mark,'# '+end]:['<!-- '+mark,end+' -->']
+  const clean=s=>s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+  const newline=s=>s.includes('\r\n')?'\r\n':'\n'
+  function unpack(raw){
+    for(const kind of ['script']){
+      const [head,tail]=markers(kind)
+      const hit=raw.lastIndexOf(head)
+      if(hit<0||raw[hit-1]!=='\n')continue
+      const before=raw.slice(0,hit),nl=before.endsWith('\r\n')?'\r\n':'\n'
+      const text=clean(raw.slice(hit)).trimEnd()
+      if(!text.startsWith(head+'\n')||!text.endsWith('\n'+tail))throw Error('文件末尾的工坊修订区不完整或后面还有其他内容。请核对后再打开。')
+      const body=text.slice(head.length+1,-tail.length-1)
+      const data=JSON.parse(kind==='script'?body.replace(/^# /gm,''):body)
+      return {kind,original:before.slice(0,-nl.length),data}
+    }
+    const s=clean(raw)
+    const kind=Clausewitz.isScript(s)?'script':'workshop'
+    return {kind,original:raw}
+  }
+  function restore(base,patch){
+    if(!patch)return base
+    const doc=structuredClone(base),byID=new Map(doc.events.map(e=>[e.id,e]))
+    const bad=()=>{throw Error('文件中的修订记录与事件不匹配。请核对事件编号和修订区。')}
+    const validId=id=>typeof id==='string'&&safeId.test(id)
+    for(const k of ['title','appendix'])if(Object.hasOwn(patch,k)){
+      if(typeof patch[k]!=='string'||(k==='title'&&/[\r\n]/.test(patch[k])))bad()
+      doc[k]=patch[k]
+    }
+    for(const diff of patch.events||[]){
+      if(!validId(diff.id))bad()
+      let e=byID.get(diff.id)
+      if(!e){
+        if(!diff.chapter||!patch.order?.includes(diff.id))bad()
+        e=newEvent(diff.chapter,diff.id)
+        byID.set(diff.id,e)
+      }
+      for(const [k,val] of Object.entries(diff)){
+        if(k==='body'&&typeof val==='string'&&!Object.hasOwn(diff,'descriptions')){
+          e.descriptions=[newDescription(val)]
+        }else if(k==='descriptions'){
+          if(!Array.isArray(val)||!val.length)bad()
+          e.descriptions=val.map(g=>{
+            if(typeof g?.when!=='string'||!Array.isArray(g.texts)||!g.texts.length||g.texts.some(s=>typeof s!=='string'))bad()
+            return {when:g.when,texts:[...g.texts]}
+          })
+        }else if(k==='immediateBranches'||k==='afterBranches'){
+          if(!validBranches(val))bad()
+          e[k]=structuredClone(val)
+        }else if(k==='options'){
+          const seen=new Set()
+          e.options=val.map(item=>{
+            if(!validId(item.id)||seen.has(item.id))bad()
+            seen.add(item.id)
+            const o=newOption(item.id)
+            for(const field of Object.keys(o)){
+              if(field==='effectBranches'){
+                if(item[field]!==undefined&&!validBranches(item[field]))bad()
+                o[field]=structuredClone(item[field]||[])
+                continue
+              }
+              if(typeof item[field]!=='string')bad()
+              o[field]=item[field]
+            }
+            return o
+          })
+        }else{
+          if((!Object.hasOwn(e,k)&&k!=='source')||typeof val!=='string')bad()
+          if(['chapter','title','speaker','portrait'].includes(k)&&/[\r\n]/.test(val))bad()
+          e[k]=val
+        }
+      }
+      if(!e.chapter||!['普通事件','对话事件'].includes(e.type))bad()
+    }
+    if(patch.order){
+      if(!patch.order.length||new Set(patch.order).size!==patch.order.length)bad()
+      doc.events=patch.order.map(id=>byID.get(id)||bad())
+    }
+    return migrateAfter(doc)
+  }
+  function encode(target,doc){
+    const {kind,original,base}=target,nl=newline(original)
+    if(kind==='workshop')return (original.startsWith('\uFEFF')?'\uFEFF':'')+writeText(doc).replace(/\n/g,nl)
+    throw Error('游戏脚本只读，请另存为 MD。')
+  }
+  return {unpack,restore,encode}
+})()
+
+// 只有“保存”和“另存为”入口可以请求写入权限。浏览器草稿没有文件写入路径。
+const FileSync=(()=>{
+  let current=null,busy=false,dirty=false,revision=0,restoring=null
+  const options={mode:'readwrite'}
+  const formats=[{description:'工坊剧本和群星事件',accept:{'text/plain':['.txt','.md','.markdown','.yml','.yaml']}}]
+  const md=h=>!!h&&/\.md$/i.test(h.name)
+  const writable=t=>md(t?.handle)&&t.kind==='workshop'
+  const readable=t=>typeof t?.handle?.getFile==='function'
+  const destination=()=>current?.target||current
+  const label=()=>writable(destination())?destination().name:''
+  const info=()=>({manual:true,id:current?.id,name:current?.name||'',dirty})
+  function status(){
+    const name=label()
+    const hint=name?'保存到 '+name:'首次保存请选择 MD 文件'
+    $('#status').title=hint
+    action('save').title=hint+'（Ctrl + S）'
+    action('refresh').title=current?.name?'从磁盘重新读取 '+current.name+(current.locales?.length?' 和关联的本地化文件':''):'请先选择需要更新的文件'
+    action('refresh').setAttribute('aria-busy',String(busy==='read'))
+    action('refresh').disabled=action('save').disabled=action('import').disabled=!!busy
+    if(busy)return saveState(busy==='read'?'正在更新':'正在保存 MD','Cloud')
+    if(draftFailed)return saveState('草稿未保存','CloudOff',true)
+    if(dirty)return saveState('尚未保存到 MD','PencilLine')
+    if(name&&destination().saved)return saveState('已保存到 MD','CloudCheck')
+    if(current?.name)return saveState(writable(current)?'已打开 MD':'已只读载入','FileText')
+    saveState('浏览器草稿','Cloud')
+  }
+  function track(){revision++;dirty=true;status()}
+  // 保留源文件和关联的本地化文件。只有保存 MD 时才申请写入权限。
+  function record(value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('stellaris.public.workshop.files',1)
+      req.onupgradeneeded=()=>req.result.createObjectStore('links')
+      req.onerror=()=>reject(req.error)
+      req.onsuccess=()=>{
+        const db=req.result
+        try{
+          const tx=db.transaction('links',value?'readwrite':'readonly'),store=tx.objectStore('links')
+          const op=value?store.put(value,'latest'):store.get('latest')
+          tx.oncomplete=()=>{db.close();resolve(op.result)}
+          tx.onabort=()=>{db.close();reject(tx.error)}
+        }catch(e){db.close();reject(e)}
+      }
+    })
+  }
+  function bind(link){
+    if(busy)throw Error('正在读写文件，请稍后再试。')
+    current=readable(link)?{...link,id:crypto.randomUUID(),name:link.handle.name}:null
+    revision++;dirty=false
+    if(current)record(current).catch(()=>{})
+    status()
+  }
+  function resume(link){
+    if(!link?.manual)return
+    dirty=!!link.dirty
+    if(!link.id||!link.name)return
+    const placeholder=current={id:link.id,name:link.name}
+    restoring=record().then(t=>{
+      if(current===placeholder)current=t?.id===link.id&&readable(t)?t:null
+    }).catch(()=>{if(current===placeholder)current=null}).finally(()=>{status();saveDraft()})
+  }
+  function message(e){
+    if(e.name==='NotAllowedError'||e.name==='SecurityError')return '没有文件写入权限。可以重试或另存为新的 MD 文件。'
+    if(e.name==='NotFoundError')return '原文件已移动或删除，请另存为新的 MD 文件。'
+    return e.message||'保存失败，请检查写入权限和剩余空间。'
+  }
+  async function verify(t){
+    if(!writable(t))throw Error('仅支持保存 .md 文件。')
+    if(await readUTF8(await t.handle.getFile())!==t.expected)
+      throw Error('磁盘文件已被其他程序修改。本次没有覆盖它。可先下载当前稿，再点「更新」读取原文件。')
+  }
+  async function write(t,text){
+    await verify(t)
+    if(text===t.expected)return
+    const stream=await t.handle.createWritable({mode:'exclusive'})
+    try{
+      await verify(t)
+      await stream.write(text)
+      await stream.close()
+    }catch(e){
+      try{await stream.abort()}catch{}
+      throw e
+    }
+    t.expected=text
+  }
+  async function open(){
+    if(busy)return
+    if(!window.showOpenFilePicker)return $('#file').click()
+    try{
+      const handles=await showOpenFilePicker({multiple:true,types:formats})
+      await importFiles(await Promise.all(handles.map(h=>h.getFile())),handles)
+    }catch(e){
+      if(e.name==='AbortError')return
+      ask('无法打开文件','<p>'+esc(message(e))+'</p><p>可以普通导入，修改后另存为 MD。</p>','普通导入',()=>$('#file').click())
+    }
+  }
+  async function readLatest(){
+    if(busy)return
+    if(current&&!current.handle&&restoring)await restoring
+    const t=current
+    if(!readable(t)||t.locales?.some(h=>!h)){
+      toast('请重新选择原文件和需要的本地化文件')
+      return open()
+    }
+    const rev=revision
+    busy='read';status()
+    try{
+      const handles=[t.handle,...(t.locales||[])]
+      const files=await Promise.all(handles.map(async h=>{
+        if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'){
+          if(await h.requestPermission({mode:'read'})!=='granted')throw Error('未取得 '+h.name+' 的读取权限，请重新打开文件。')
+        }
+        return h.getFile()
+      }))
+      // 先完整读取并解析，成功后才切换草稿。读取期间产生的新编辑不能被覆盖。
+      const {next,link}=await importFiles(files,handles,true)
+      if(rev!==revision||t!==current)throw Error('读取期间网页内容有改动，请再次点击「更新」。')
+      if(t.target&&!writable(link))link.target={...t.target,saved:false}
+      busy=false
+      install(next,link,true)
+    }catch(e){
+      const msg=e.name==='NotFoundError'?'原文件已移动或删除，请用「打开文件」重新选择。':
+        e.name==='NotAllowedError'?'没有文件读取权限，请重新打开文件。':e.message
+      ask('未能更新','<p>'+esc(msg)+'</p><p>网页中的内容没有改动。</p>',null,null)
+    }finally{busy=false;status()}
+  }
+  async function refresh(){
+    if(busy)return
+    if(!dirty||!current)return readLatest()
+    ask('更新前确认','<p>网页中有尚未保存的修改。重新读取「'+esc(current.name)+'」会用磁盘版本替换这些修改。</p><p class="hint">可先下载当前稿，或取消更新继续编辑。</p>','仍然更新',readLatest,{extra:backupButton})
+  }
+  async function saveFile(copy){
+    if(busy)return
+    busy=true;status()
+    try{
+      if(current&&!current.handle&&restoring)await restoring
+      let t=destination()
+      const creating=copy||!writable(t)
+      if(creating){
+        if(!window.showSaveFilePicker){output();toast('已下载 MD 副本');return}
+        const handle=await showSaveFilePicker({
+          suggestedName:doc.title.replace(/[\\/:*?"<>|]/g,'_')+' - 事件剧本.md',
+          types:[{description:'Markdown 剧本',accept:{'text/markdown':['.md']}}],
+          excludeAcceptAllOption:true
+        })
+        if(!md(handle))throw Error('仅支持保存 .md 文件。TXT 和 YML 文件只读。')
+        if(t?.handle?.isSameEntry&&await t.handle.isSameEntry(handle))throw Error('请选择新的文件名，或直接点「保存」更新当前 MD。')
+        const expected=await readUTF8(await handle.getFile())
+        if(expected.trim()&&Revisions.unpack(expected).kind!=='workshop')throw Error('这个文件包含原始剧本或事件脚本，请为工坊副本选择其他文件名。')
+        t={id:crypto.randomUUID(),name:handle.name,handle,expected,kind:'workshop',original:expected}
+      }else if(await t.handle.requestPermission(options)!=='granted'){
+        throw Error('未取得 MD 文件的写入权限。当前修改仍保留在工坊中。')
+      }
+      const rev=revision
+      const text=creating||dirty||current?.target?Revisions.encode(t,doc):t.expected
+      await write(t,text)
+      t.saved=true
+      if(current&&!writable(current)&&!copy)current.target=t
+      else current=t
+      dirty=rev!==revision
+      await record(current).catch(()=>{})
+      toast('已保存到 '+t.name)
+    }catch(e){
+      if(e.name!=='AbortError')ask('未能保存 MD','<p>'+esc(message(e))+'</p>',null,null,{extra:'<button class="outline" data-act="saveCopy">另存为 MD</button>'})
+    }finally{busy=false;saveDraft();status()}
+  }
+  return {info,label,status,track,bind,resume,open,refresh,manual:()=>saveFile(false),saveAs:()=>saveFile(true),isBusy:()=>!!busy}
+})()
+
+'use strict'
+// 浏览器当前稿仍使用 localStorage。备份用独立的 IndexedDB，不保存文件句柄。
+const Drafts=(()=>{
+  const LIMIT=10, INTERVAL=60000
+  let connection,needs=false,revision=0,failed=false,listing=0
+  function database(){
+    if(!connection)connection=new Promise((resolve,reject)=>{
+      const req=indexedDB.open('stellaris.public.workshop.drafts',1)
+      req.onupgradeneeded=()=>req.result.createObjectStore('versions',{keyPath:'id',autoIncrement:true})
+      req.onerror=()=>reject(req.error)
+      req.onsuccess=()=>{
+        const db=req.result
+        db.onversionchange=()=>{db.close();connection=null}
+        resolve(db)
+      }
+    }).catch(err=>{connection=null;throw err})
+    return connection
+  }
+  async function transaction(mode,run){
+    const db=await database()
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('versions',mode)
+      let result
+      tx.oncomplete=()=>resolve(result)
+      tx.onabort=()=>reject(tx.error||Error('浏览器备份存储不可用。'))
+      run(tx.objectStore('versions'),value=>{result=value})
+    })
+  }
+  function stamp(time){
+    const d=new Date(time),two=n=>String(n).padStart(2,'0')
+    return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds())
+  }
+  function report(row,err=false){
+    const button=$('#drafts')
+    button.classList.toggle('error',err)
+    button.title=err?'自动备份受阻，请下载 MD 副本':row?'最近备份于 '+stamp(row.at)+' · '+row.title:'查看此浏览器的自动备份'
+    $('#draftTime').textContent=err?'备份失败':row?'最近 '+stamp(row.at).slice(11,16):'每分钟备份'
+    if(err&&!failed)toast('浏览器备份失败，请下载 MD 副本')
+    failed=err
+  }
+  function put(row){
+    return transaction('readwrite',(store,done)=>{
+      const last=store.openCursor(null,'prev')
+      last.onsuccess=()=>{
+        // 比较整份剧本，不把切换事件、选择选项或撤销到原版本当成新内容。
+        const prev=last.result?.value
+        if(prev?.text===row.text){done({inserted:false,row:prev});return}
+        store.add(row)
+        const keys=store.getAllKeys()
+        keys.onsuccess=()=>{
+          for(const id of keys.result.slice(0,-LIMIT))store.delete(id)
+          done({inserted:true,row})
+        }
+      }
+    })
+  }
+  async function checkpoint(reason,force=false){
+    if(!needs&&!force)return true
+    const rev=revision
+    try{
+      // 在异步操作前取快照，避免切换剧本或连续输入导致内容和时间错位。
+      const row={at:Date.now(),title:doc.title,reason,index,op,descIndex,summary:countSummary(doc),
+        event:eventNow().id+' · '+displayName(eventNow()),text:JSON.stringify(doc)}
+      const result=await put(row)
+      if(rev===revision)needs=false
+      report(result.row)
+      return result.inserted?'saved':'same'
+    }catch{
+      report(null,true)
+      return false
+    }
+  }
+  function change(){needs=true;revision++}
+  function leave(){
+    if(needs)checkpoint('切换前')
+    needs=false;revision++
+  }
+  function start(recovered){
+    if(recovered){change();checkpoint('上次会话')}
+    else transaction('readonly',(store,done)=>{
+      const last=store.openCursor(null,'prev')
+      last.onsuccess=()=>done(last.result?.value)
+    }).then(row=>report(row)).catch(()=>report(null,true))
+    setInterval(async()=>{
+      const result=await checkpoint('自动备份')
+      if(result==='saved'&&modal.open&&$('#draftList')){
+        $('#draftFeedback').textContent='已自动备份当前剧本。'
+        await list()
+      }
+    },INTERVAL)
+  }
+  function history(){
+    return transaction('readonly',(store,done)=>{
+      const req=store.getAll()
+      req.onsuccess=()=>done(req.result.reverse().map(({text,...meta})=>meta))
+    })
+  }
+  async function get(id){
+    const row=await transaction('readonly',(store,done)=>{
+      const req=store.get(id)
+      req.onsuccess=()=>done(req.result)
+    })
+    if(!row)throw Error('这份备份已过期，请重新打开草稿列表。')
+    const restored=JSON.parse(row.text)
+    if(!restored?.events?.[row.index])throw Error('这份备份不完整，请选择其他版本。')
+    migrateDescriptions(restored)
+    migrateAfter(restored)
+    return {...row,doc:restored}
+  }
+  function entry(r){
+    return '<article class="draftRow"><div class="draftMeta"><div><time>'+stamp(r.at)+'</time><small>'+esc(r.reason)+'</small></div>'+
+      '<strong class="truncate" title="'+esc(r.title)+'">'+esc(r.title)+'</strong>'+
+      '<span class="truncate" title="'+esc(r.event)+'">'+esc(r.event)+'</span></div>'+
+      '<div class="draftActions"><button data-act="draftExport" data-id="'+r.id+'" title="下载为 MD" aria-label="下载为 MD" class="tool">'+ico('Download')+'</button>'+
+      '<button data-act="draftRead" class="outline" data-id="'+r.id+'">读取</button></div></article>'
+  }
+  async function list(){
+    const n=++listing
+    const box=$('#draftList')
+    if(!box)return
+    try{
+      const rows=await history()
+      if(n!==listing||!box.isConnected)return
+      $('#draftCount').textContent=rows.length+' / '+LIMIT
+      box.innerHTML=rows.map(entry).join('')||'<div class="draftEmpty">'+ico('History')+'<b>还没有历史备份</b><span>编辑后会自动备份，也可以点「立即备份」。</span></div>'
+      if(!failed)report(rows[0])
+    }catch{
+      if(box.isConnected)box.textContent='无法访问浏览器备份，请检查站点存储权限或下载 MD 副本。'
+      report(null,true)
+    }
+  }
+  function show(){
+    closeSide()
+    ask('读取草稿','<div class="draftBar"><strong>本机备份 <span id="draftCount"></span></strong>'+
+      '<button class="outline" data-act="draftNow">'+ico('Plus')+'立即备份</button></div>'+
+      '<p class="hint">每分钟检查一次，有改动才备份。所有剧本共保留最近 10 份。</p>'+
+      '<div id="draftFeedback" role="status"></div><div id="draftList">正在读取…</div>'+
+      '<p class="hint draftNote">备份只保存在此浏览器。清理站点数据前，请下载需要的 MD 副本。</p>',null,null,{big:true})
+    modal.classList.add('draftDialog')
+    list()
+  }
+  async function now(button){
+    button.disabled=true
+    const state=await checkpoint('手动备份',true)
+    if(!button.isConnected)return
+    button.disabled=false
+    $('#draftFeedback').textContent=state==='saved'?'已备份当前剧本。':state==='same'?'当前内容和最近一份备份相同。':'备份失败，请检查浏览器存储空间。'
+    await list()
+  }
+  async function select(button,downloadOnly){
+    const err=modal.querySelector('.err')
+    try{
+      const row=await get(Number(button.dataset.id))
+      if(!button.isConnected)return
+      if(downloadOnly){
+        download(row.title+' - '+stamp(row.at).replaceAll(':','-')+'.md',writeText(row.doc))
+        return
+      }
+      const event=row.doc.events[row.index]
+      const rows=descriptionRows(event),body=(rows[row.descIndex]||rows[0]).body
+      ask('读取这份草稿？','<p class="hint">'+stamp(row.at)+' · '+esc(row.reason)+'</p>'+
+        '<h3>'+esc(row.title)+'</h3><p>'+esc(row.summary)+'</p><div class="draftPreview"><b>'+esc(row.event)+(rows.length>1?' · 描述 '+descriptionLetter(row.descIndex||0):'')+'</b>'+
+        '<p>'+esc(body.slice(0,190)+(body.length>190?'…':''))+'</p></div>'+
+        '<p class="hint">将以独立草稿打开，回到备份时的事件、描述和选项。当前改动会先备份，磁盘文件保持原样。</p>',
+        '读取草稿',async()=>{
+          if(FileSync.isBusy())throw Error('请等文件读写完成后再试。')
+          if(!await checkpoint('恢复前'))throw Error('当前修改未能备份，已保留原稿。请先下载 MD 副本。')
+          install(row.doc,null,false,row)
+        },{extra:'<button class="outline" data-act="drafts">返回列表</button>'})
+    }catch(e){err.textContent=e.message}
+  }
+  return {start,change,leave,show,now,select,pending:()=>needs}
+})()
+
+'use strict'
+const modal=$('#modal'),pop=$('#popup')
+let accept=null
+function closePop(){pop.hidden=true}
+function menu(anchor,items){
+  const r=anchor.getBoundingClientRect()
+  pop.innerHTML=items.map((item,n)=>item?'<button class="'+(item[4]||'')+'" '+(item[3]?'disabled':'')+' data-item="'+n+'">'+ico(item[0])+'<span class="truncate">'+esc(item[1])+'</span></button>':'<hr>').join('')
+  pop.hidden=false
+  pop.style.left=Math.max(6,Math.min(innerWidth-pop.offsetWidth-6,r.right-pop.offsetWidth))+'px'
+  pop.style.top=Math.max(5,(r.bottom+pop.offsetHeight+10>innerHeight?r.top-pop.offsetHeight-5:r.bottom+5))+'px'
+  pop.onclick=ev=>{
+    const b=ev.target.closest('button')
+    if(!b)return
+    closePop();items[b.dataset.item][2]()
+  }
+  pop.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+}
+function ask(title,body,ok,fn,opts={}){
+  modal.className=opts.big?'big':''
+  modal.innerHTML='<div class="modalHead"><h2>'+esc(title)+'</h2><div class="space"></div>'+tool('close','X','关闭')+'</div>'+
+  '<div class="modalBody">'+body+'<div class="err" role="alert"></div></div>'+
+  (ok||opts.extra?'<div class="foot">'+(opts.extra||'')+'<div class="space"></div><button data-act="close">'+(ok?'取消':'关闭')+'</button>'+(ok?'<button data-act="ok" class="'+(opts.danger?'danger':'primary')+'">'+esc(ok)+'</button>':'')+'</div>':'')
+  accept=fn
+  if(!modal.open)modal.showModal()
+  modal.querySelector('.modalBody').scrollTop=0
+  const first=modal.querySelector('input,textarea')
+  if(first&&!opts.noFocus){first.focus();if(first.tagName==='INPUT')first.select()}
+}
+let committing=false
+async function commit(){
+  if(!accept||committing)return
+  const fn=accept
+  committing=true
+  const buttons=[...modal.querySelectorAll('button')]
+  buttons.forEach(b=>b.disabled=true)
+  try{if(await fn()!==false&&fn===accept)modal.close()}
+  catch(e){modal.querySelector('.err').textContent=e.message}
+  finally{committing=false;buttons.forEach(b=>b.disabled=false)}
+}
+modal.addEventListener('cancel',ev=>{if(committing)ev.preventDefault()})
+const field=(key,label,val='',other='')=>'<label for="m_'+key+'" class="fieldLabel">'+label+'</label><input class="single" id="m_'+key+'" value="'+esc(val)+'" '+other+'>'
+const area=(key,label,large=false)=>'<label for="m_'+key+'" class="fieldLabel">'+label+'</label><textarea class="box '+(large?'long':'noteArea')+'" id="m_'+key+'"></textarea>'
+function val(key){
+  const v=$('#m_'+key).value.trim()
+  if(!v)throw Error('请填写'+$('label[for="m_'+key+'"]').textContent+'。')
+  return v
+}
+function makeId(){
+  let n=1;while(doc.events.some(x=>x.id==='N'+String(n).padStart(2,'0')))n++
+  return 'N'+String(n).padStart(2,'0')
+}
+function info(create=false){
+  const e=eventNow()
+  ask(create?'新增事件':'事件信息',field('id','事件编号',create?makeId():e.id)+
+    (create?field('title','事件标题','新事件'):'')+
+    field('chapter','章节',e.chapter,'list="chapterList"')+
+    '<datalist id="chapterList">'+chapters().map(c=>'<option value="'+esc(c)+'"></option>').join('')+'</datalist>'+
+    (create?'<label class="fieldLabel">窗口类型</label><select class="single" id="m_type"><option>普通事件</option><option>对话事件</option></select>':
+    (e.art?'<p class="hint">原有插图　'+esc(e.art)+'</p>':'')+area('artNote','配图说明')+area('notes','备注与演出说明')+'<p class="hint">编号和顺序变更后，请核对正文与效果中的引用。</p>'),create?'添加':'保存',()=>{
+      const id=val('id'),ch=val('chapter')
+      if(!safeId.test(id)||doc.events.some(x=>x.id===id&&(create||x!==e)))throw Error('请输入唯一编号，可用汉字、字母、数字、点、间隔号、横线和下划线。')
+      const obj=create?newEvent(ch,id,val('title')):e
+      change(()=>{
+        if(create){
+          obj.type=$('#m_type').value;obj.options.push(newOption('A','继续。'));descIndex=0
+        }else{obj.artNote=$('#m_artNote').value;obj.notes=$('#m_notes').value;obj.id=id}
+        if(create||ch!==e.chapter){
+          if(!create)doc.events.splice(index,1)
+          const end=doc.events.findLastIndex(x=>x.chapter===ch)
+          index=ch===e.chapter?index+1:end<0?doc.events.length:end+1
+          obj.chapter=ch;doc.events.splice(index,0,obj);op=0
+        }
+        preview=false;$('#search').value=''
+      })
+    })
+  if(!create){
+    $('#m_notes').value=e.notes
+    $('#m_artNote').value=e.artNote
+    $('#m_artNote').placeholder='没有说明和插图时显示“无插图”'
+  }
+}
+function confirmDelete(option){
+  const e=eventNow(),o=optionNow()
+  ask(option?'删除选项':'删除事件','<p>确认删除「'+esc(option?o.text:e.id+' '+displayName(e))+'」及其条件和效果？</p>','删除',()=>{
+    change(()=>{
+      if(option)e.options.splice(op,1)
+      else{doc.events.splice(index,1);index=Math.min(index,doc.events.length-1);op=0;descIndex=0}
+    })
+  },{danger:true})
+}
+function switchType(kind){
+  const e=eventNow()
+  if(e.type===kind)return
+  change(()=>{
+    e.type=kind
+    if(kind==='对话事件'&&!e.speaker){
+      const who=descriptionNow().body.match(/(?:^|\n)([^，。！？（：“\n]{1,7})：/)
+      if(who)e.speaker=who[1]
+    }
+  })
+}
+function eventMenu(b){
+  const e=eventNow()
+  function shift(d){change(()=>{doc.events.splice(index,1);index+=d;doc.events.splice(index,0,e)})}
+  menu(b,[
+    ['NotebookPen','事件信息与备注',()=>info()],
+    ...(e.source?[['BookOpen','查看原始事件脚本',original]]:[]),
+    ['Plus','在下方新增事件',()=>info(true)],
+    ['Copy','复制事件',()=>change(()=>{
+      const copy=structuredClone(e)
+      copy.id=makeId();copy.title+='（副本）'
+      copy.options.forEach(o=>{if(o.id.startsWith(e.id+'-'))o.id=copy.id+o.id.slice(e.id.length)})
+      doc.events.splice(++index,0,copy)
+    })],
+    ['ArrowUp','上移事件',()=>shift(-1),doc.events[index-1]?.chapter!==e.chapter],
+    ['ArrowDown','下移事件',()=>shift(1),doc.events[index+1]?.chapter!==e.chapter],
+    null,['Trash2','删除事件',()=>confirmDelete(false),doc.events.length===1,'dangerText']
+  ])
+}
+function addDescription(random=false,copy=false){
+  const groups=eventNow().descriptions,{group,offset,body}=descriptionNow()
+  change(()=>{
+    if(random){
+      descIndex+=group.texts.length-offset
+      group.texts.push('')
+    }else{
+      descIndex=descriptionRows(eventNow()).length
+      groups.push(copy?newDescription(body,group.when):newDescription())
+    }
+  })
+  $('.bodyText').focus()
+}
+function editDescriptionCondition(){
+  const {group}=descriptionNow(),range=descriptionRange()
+  const hint=group.texts.length>1?'描述 '+range+' 共用这个条件，满足后随机显示其中一条。':'这个条件只用于描述 '+range+'。'
+  ask('描述条件 · '+range,'<p class="hint">'+hint+'留空表示不限条件。</p>'+area('full','显示条件',true),'保存',()=>{
+    const value=$('#m_full').value
+    if(value!==group.when)change(()=>group.when=value)
+  },{big:true})
+  $('#m_full').value=group.when
+}
+async function splitOldDescription(){
+  const e=eventNow()
+  try{
+    const refs=await Stellaris.dictionary()
+    if(e!==eventNow()||preview)return
+    const groups=Stellaris.splitLegacy(e,refs)
+    if(!groups)return toast('没有找到能与旧版正文完全匹配的分支，已保留原文')
+    change(()=>{e.descriptions=groups;descIndex=0})
+    toast('已拆为 '+descriptionRows(e).length+' 条描述，可撤销')
+  }catch{toast('无法核对原始脚本，已保留原文')}
+}
+function descMenu(b){
+  const groups=eventNow().descriptions,{group,offset,body}=descriptionNow()
+  const at=groups.indexOf(group),shared=group.texts.length>1
+  const label='描述 '+descriptionLetter(descIndex)
+  const remove=()=>{
+    if(shared)group.texts.splice(offset,1)
+    else groups.splice(at,1)
+    descIndex=Math.min(descIndex,descriptionRows(eventNow()).length-1)
+  }
+  menu(b,[
+    ['ListFilter','编辑描述条件',editDescriptionCondition],
+    ['Plus','新增独立描述',()=>addDescription()],
+    ['Shuffle','添加随机文本',()=>addDescription(true)],
+    ['Copy','复制为独立描述',()=>addDescription(false,true)],
+    ...(eventNow().source&&groups.length===1&&!shared&&!group.when?[
+      ['FileText','拆分旧版描述',splitOldDescription]
+    ]:[]),
+    shared?['FileText','从随机组拆出',()=>change(()=>{
+      group.texts.splice(offset,1)
+      groups.splice(at+1,0,newDescription(body,group.when))
+      descIndex+=group.texts.length-offset
+    })]:at>0&&groups[at-1].when===group.when?['Shuffle','并入上一组随机显示',()=>change(()=>{
+      groups[at-1].texts.push(body)
+      groups.splice(at,1)
+    })]:null,
+    ['Trash2','删除'+label,()=>ask('删除'+label,'<p>确认删除'+label+'？'+(shared?'同组其余文本和条件将保留。':'对应的描述条件也会删除。')+'</p>','删除',()=>change(remove),{danger:true}),!shared&&groups.length===1,'dangerText']
+  ])
+}
+function addOption(){
+  const e=eventNow()
+  change(()=>{
+    let n=e.options.length
+    while(e.options.some(o=>o.id===letter(n)))n++
+    op=e.options.push(newOption(letter(n)))-1
+  })
+  const t=$$('.choice textarea')[op];t.focus();t.scrollIntoView({block:'nearest'})
+}
+function optMenu(b){
+  const list=eventNow().options
+  function move(d){change(()=>{const [o]=list.splice(op,1);op+=d;list.splice(op,0,o)})}
+  menu(b,[
+    ['PencilLine','编辑选项编号',()=>{
+      ask('选项 '+letter(op),field('id','选项编号',optionNow().id),'保存',()=>{
+        const id=val('id')
+        if(!safeId.test(id)||list.some(o=>o!==optionNow()&&o.id===id))throw Error('请输入有效且不重复的选项编号。')
+        change(()=>optionNow().id=id)
+      })
+    }],
+    ['ArrowUp','上移选项',()=>move(-1),op===0],['ArrowDown','下移选项',()=>move(1),op===list.length-1],
+    null,['Trash2','删除选项',()=>confirmDelete(true),false,'dangerText']
+  ])
+}
+function editField(key){
+  const dest=optKeys.includes(key)?optionNow():eventNow()
+  const name=labels[key]+(optKeys.includes(key)?' · 选项 '+letter(op):'')
+  ask(name,(afterHelp[key]?'<p class="hint">'+afterHelp[key]+'</p>':'')+area('full',esc(eventNow().id+' '+displayName(eventNow())),true),'保存',()=>change(()=>dest[key]=$('#m_full').value),{big:true})
+  $('#m_full').value=dest[key]
+}
+function projectMenu(b){
+  menu(b,[
+    ['Save',FileSync.label()?'保存到 '+FileSync.label():'保存为 MD…',FileSync.manual],
+    ['FileDown','另存为 MD…',FileSync.saveAs],
+    ['History','读取草稿',Drafts.show],
+    ['FolderOpen','打开文件…',FileSync.open],null,
+    ['PencilLine','重命名剧本',()=>ask('重命名剧本',field('name','剧本名',doc.title),'保存',()=>{
+      const name=val('name');change(()=>doc.title=name)
+    })],
+    ['FilePlus2','新建空白剧本',()=>ask('新建剧本',field('name','剧本名','未命名剧本')+'<p class="hint">新剧本会替换当前浏览器中的草稿。可以先导出备份。</p>','新建',()=>{
+      const e=newEvent('01 第一章','M01','新事件')
+      e.options.push(newOption('A','继续。'))
+      install({title:val('name'),events:[e],appendix:''},null)
+    },{extra:backupButton})],
+    ['BookOpen','剧本资料',reference],
+    null,['ListTree','载入效果分支示例',()=>offer(parseText(DATA.template),'内置示例','<p class="hint">选中 M01 的选项 A，点右侧「效果树」，可查看随行医生、巡诊结果和退烧药三层判断。选项 B 演示权重随机，M02 演示概率执行。</p>')],
+  ])
+}
+function install(next,link,updating=false,restored=null){
+  Branches.reset()
+  const oldEvent=eventNow().id,oldChoice=optionNow()?.id
+  FileSync.bind(link)
+  Drafts.leave()
+  if(!updating){folded.clear();$('#search').value='';closed.clear();preview=false}
+  historyBack=[];historyForward=[];merging=''
+  doc=next
+  const pos=updating?doc.events.findIndex(e=>e.id===oldEvent):0
+  index=pos<0?Math.min(index,doc.events.length-1):pos
+  op=updating&&pos>=0?Math.max(0,eventNow().options.findIndex(o=>o.id===oldChoice)):0
+  descIndex=updating&&pos>=0?Math.min(descIndex,descriptionRows(eventNow()).length-1):0
+  if(restored){
+    index=restored.index
+    op=eventNow().options[restored.op]?restored.op:0
+    descIndex=descriptionRows(eventNow())[restored.descIndex]?restored.descIndex:0
+    FileSync.track()
+  }
+  folded.delete(eventNow().chapter)
+  if($('#search').value&&!matches(eventNow(),$('#search').value))$('#search').value=''
+  draw()
+  cacheDraft()
+  toast(restored?'已读取草稿 · '+eventNow().id:pos<0?'已更新，原事件已移除，已定位到相邻事件':(updating?'已更新':'已载入')+' '+doc.events.length+' 个事件窗口')
+}
+const backupButton='<button data-act="backup" class="outline">'+ico('Download')+'先导出当前稿</button>'
+function offer(next,source,details='',link=null){
+  const note=link?.handle&&link.kind!=='script'&&/\.md$/i.test(link.handle.name)?(    '点「保存」更新这份 MD，Ctrl + Shift + S 另存副本。'):
+    '点「保存」将另存为 MD。TXT 和 YML 始终只读。'
+  ask('载入剧本','<p>'+esc(source)+'</p><h3>'+esc(next.title)+'</h3><p>'+countSummary(next)+'</p>'+
+    details+'<p class="hint fileMode">'+esc(note)+'</p>'+
+    '<p class="hint">载入会替换当前本地草稿。需要保留旧稿时请先导出。</p>','载入',()=>install(next,link),{extra:backupButton})
+}
+function reference(){
+  ask('剧本资料',area('ref','章节说明与附录（随剧本导出）',true),'保存',()=>change(()=>doc.appendix=$('#m_ref').value),{big:true,extra:eventNow().source?'<button class="outline" data-act="source">查看原始事件脚本</button>':''})
+  $('#m_ref').value=doc.appendix
+}
+function original(){
+  if(eventNow().source){
+    const draft=modal.open?$('#m_ref')?.value:undefined
+    ask('原始脚本 · '+eventNow().id,'<p class="hint">导入时的事件定义，只读。中文剧本的修改不会改变这段脚本。</p><pre class="scriptSource">'+esc(eventNow().source)+'</pre>',null,null,{big:true,extra:draft!==undefined?'<button id="returnRef" class="outline">返回资料</button>':''})
+    if(draft!==undefined)$('#returnRef').onclick=()=>{reference();$('#m_ref').value=draft}
+    return
+  }
+}
+function download(name,content){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
+  a.download=name.replace(/[\\/:*?"<>|]/g,'_')
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),8000)
+}
+function output(){
+  const out=writeText(doc)
+  download(doc.title+' - 事件剧本.md',out)
+  cacheDraft()
+}
+async function readUTF8(f){
+  const bytes=await f.arrayBuffer()
+  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)}
+  catch{throw Error(f.name+' 无法按 UTF-8 读取，请先转换文件编码。')}
+}
+async function addLocalisations(files,dict){
+  const added=Object.create(null)
+  for(const f of files){
+    const {dict:entries}=Clausewitz.localisation(await readUTF8(f))
+    if(!Object.keys(entries).length)throw Error(f.name+' 中没有找到群星本地化条目。')
+    Object.assign(added,entries)
+  }
+  Object.assign(dict,added)
+}
+async function importFiles(files,handles=[],updating=false){
+  if(!files.length)return
+  try{
+    const texts=files.filter(f=>!/\.ya?ml$/i.test(f.name)),locales=files.filter(f=>/\.ya?ml$/i.test(f.name))
+    if(texts.length!==1)throw Error('每次请选择一份事件 TXT 或 MD 剧本。可以同时附带多份本地化 YML。')
+    const f=texts[0],raw=await readUTF8(f),{kind,original,data}=Revisions.unpack(raw)
+    const handle=handles[files.indexOf(f)]
+    const localeHandles=locales.map(l=>handles[files.indexOf(l)]||null)
+    const link=base=>handle?{handle,kind,locales:localeHandles,...(kind==='script'?{}:
+      {expected:raw,original})}:null
+    if(kind!=='script'){
+      if(locales.length)throw Error('本地化 YML 需要与群星 events 目录的事件脚本一起使用。')
+      const base=parseText(original)
+      const next=Revisions.restore(base,data)
+      if(base!==next)migrateAfter(base)
+      if(updating)return {next,link:link(base)}
+      return offer(next,f.name,'',link(base))
+    }
+    const refs=await Stellaris.dictionary()
+    const dict=Object.assign(Object.create(null),refs.dict)
+    await addLocalisations(locales,dict)
+    function previewImport(){
+      const {doc:base,stats:s}=Stellaris.read(original,f.name,dict,refs)
+      const next=Revisions.restore(base,data)
+      if(updating)return {next,link:link(base)}
+      const warnings=[]
+      if(s.missing.size)warnings.push(s.missing.size+' 个键缺少译文，原样保留。例　'+[...s.missing].slice(0,3).join('、'))
+      if(s.external)warnings.push(s.external+' 个事件引用文件外的 base，仅显示本文件提供的字段。')
+      if(s.inline)warnings.push(s.inline+' 处外部 inline_script 引用已保留在备注中。')
+      offer(next,'群星事件脚本　'+f.name,
+        '<div class="localeBox"><b>已匹配 '+s.hits+' 处本地化文本</b>'+(s.hidden?' · 含 '+s.hidden+' 个隐藏事件':'')+
+        '<p class="hint">'+esc(locales.length?'已追加 '+locales.map(x=>x.name).join('、'):'请添加对应的 YML 文件，未匹配的文本会显示键名。')+'</p>'+
+        warnings.map(w=>'<p class="hint warn">'+esc(w)+'</p>').join('')+
+        '<button id="addLocale" class="outline">'+ico('Plus')+'添加本地化 .yml</button><input type="file" id="locales" multiple accept=".yml,.yaml" hidden></div>'+
+        (data?'<p class="hint">已读取文件内的工坊修订。</p>':''),link(base))
+      const input=$('#locales')
+      async function append(more,refs=[]){
+        if(!more.length)return
+        try{
+          await addLocalisations(more,dict)
+          locales.push(...more)
+          localeHandles.push(...more.map((_,i)=>refs[i]||null))
+          if(modal.open&&input.isConnected)previewImport()
+        }catch(e){modal.querySelector('.err').textContent=e.message}
+      }
+      input.onchange=()=>append([...input.files])
+      $('#addLocale').onclick=async()=>{
+        if(!window.showOpenFilePicker)return input.click()
+        try{
+          const refs=await showOpenFilePicker({multiple:true,types:[{description:'中文本地化',accept:{'text/plain':['.yml','.yaml']}}]})
+          await append(await Promise.all(refs.map(h=>h.getFile())),refs)
+        }catch(e){if(e.name!=='AbortError')modal.querySelector('.err').textContent=e.message}
+      }
+    }
+    return previewImport()
+  }catch(err){
+    if(updating)throw err
+    ask('未能导入','<p>'+esc(err.message)+'</p><p>当前剧本没有改动。</p>',null,null,{extra:'<button class="outline" data-act="help">查看规范</button>'})
+  }
+}
+function help(){
+  ask('MD / TXT 导入规范','<div class="pre">'+esc(DATA.guide)+'</div>',null,null,{big:true,extra:'<button class="outline" data-act="spec">下载规范</button><button class="outline" data-act="template">下载模板</button>'})
+}
+function jump(){
+  ask('跳转事件',field('n','序号或事件编号',String(index+1)),'前往',()=>{
+    const s=val('n')
+    let n=doc.events.findIndex(e=>e.id.toLowerCase()===s.toLowerCase())
+    if(n<0&&/^\d+$/.test(s))n=Number(s)-1
+    if(!doc.events[n])throw Error('未找到该事件。')
+    go(n)
+  })
+}
+function wide(){
+  closeSide()
+  const on=document.body.classList.toggle('wide')
+  action('wide').innerHTML=ico(on?'Minimize':'Maximize')
+  action('wide').title=on?'退出专注编辑':'专注编辑'
+  if(!on){sizeSide();drawTree(true)}
+}
+function collapse(name){
+  closed.has(name)?closed.delete(name):closed.add(name)
+  drawSide(true)
+}
+function descriptionMenu(b){
+  const side=b.dataset.act==='descPicker'
+  menu(b,descriptionRows(eventNow()).map(({body},i)=>[
+    i===descIndex?'Check':'ChevronRight',descriptionLetter(i)+'　'+(body||'空描述'),()=>selectDescription(i,side)
+  ]))
+}
+const commands={
+  ...Branches.actions,
+  drafts:Drafts.show,draftNow:Drafts.now,draftRead:b=>Drafts.select(b,false),draftExport:b=>Drafts.select(b,true),
+  project:projectMenu,undo:()=>travel(true),redo:()=>travel(false),
+  import:FileSync.open,refresh:FileSync.refresh,save:FileSync.manual,saveCopy:()=>{modal.close();FileSync.saveAs()},
+  export:b=>menu(b,[['FileDown','下载 MD 副本',output],['FileDown','另存为 MD…',FileSync.saveAs],null,['CircleHelp','导入规范与模板',help]]),
+  help,reference,source:original,
+  backup:output,template:()=>download('事件模板.md',DATA.template),spec:()=>download('导入规范.md',DATA.guide),
+  normal:()=>switchType('普通事件'),dialogue:()=>switchType('对话事件'),wide,
+  preview:()=>{preview=!preview;if(preview)descIndex=randomDescription();merging='';drawGame();drawSide()},
+  prev:()=>go(index-1),next:()=>go(index+1),jump,
+  links:b=>menu(b,b.dataset.n.split(',').map(id=>['ArrowUpRight',doc.events[id].id+'　'+displayName(doc.events[id]),()=>go(+id)])),
+  clear:()=>{$('#search').value='';drawTree(true);$('#search').focus()},
+  event:b=>go(+b.dataset.n),chapter:b=>{
+    const ch=doc.events[+b.dataset.n].chapter
+    if($('#search').value.trim())return
+    folded.has(ch)?folded.delete(ch):folded.add(ch);drawTree()
+  },
+  fold:()=>{
+    $('#search').value='';folded=folded.size===chapters().length?new Set():new Set(chapters());drawTree(!folded.size)
+  },
+  create:()=>info(true),info:()=>info(),eventMenu,
+  desc:b=>selectDescription(+b.dataset.n),descRoll:()=>selectDescription(randomDescription(true)),
+  descAdd:()=>addDescription(),descRandom:()=>addDescription(true),descMenu,descEdit:editDescriptionCondition,
+  descList:descriptionMenu,descPicker:descriptionMenu,
+  add:addOption,optMenu,select:b=>choose(+b.closest('.choice').dataset.n,true),
+  options:b=>menu(b,eventNow().options.map((o,n)=>[n===op?'Check':'ChevronRight',letter(n)+'　'+(o.text||'空选项'),()=>choose(n,false,true)])),
+  collapse:b=>collapse(b.closest('[data-group]').dataset.group),editField:b=>{if(!preview)editField(b.dataset.key)},
+  close:()=>modal.close(),ok:commit,left:()=>openSide('left'),right:()=>openSide('right')
+}
+document.addEventListener('click',ev=>{
+  if(!pop.contains(ev.target))closePop()
+  if(ev.target===$('#shade'))return closeSide()
+  const b=ev.target.closest('[data-act]')
+  if(b){ev.preventDefault();commands[b.dataset.act]?.(b);return}
+  if(ev.target.closest('.readText'))editBody(ev)
+  const c=ev.target.closest('.choice')
+  if(c&&!preview)choose(+c.dataset.n,!ev.target.closest('textarea'))
+})
+document.addEventListener('pointerdown',ev=>{
+  const c=ev.target.closest('.choice')
+  if(c&&!preview)choose(+c.dataset.n)
+})
+document.addEventListener('input',onEdit)
+document.addEventListener('focusout',onBlur)
+document.addEventListener('focusin',ev=>{
+  if(ev.target.matches('.choice textarea'))choose(+ev.target.closest('.choice').dataset.n)
+})
+document.addEventListener('keydown',ev=>{
+  if(ev.isComposing)return
+  const key=ev.key.toLowerCase(),ctrl=ev.ctrlKey||ev.metaKey
+  if(modal.open){
+    if(key==='enter'&&ev.target.matches('input')&&accept){ev.preventDefault();commit()}
+    return
+  }
+  if(key==='escape'){
+    if(!pop.hidden)closePop()
+    else if(Branches.back())return
+    else if(!$('#shade').hidden)closeSide()
+    else if($('#search').value)commands.clear()
+    else if(preview)commands.preview()
+    else if(document.body.classList.contains('wide'))wide()
+    else ev.target.blur()
+    return
+  }
+  const textInput=ev.target.matches('input,textarea')
+  if(ctrl&&key==='s'){ev.preventDefault();if(ev.shiftKey)FileSync.saveAs();else FileSync.manual()}
+  else if(ctrl&&(key==='z'||key==='y')&&ev.target!==$('#search')){
+    ev.preventDefault();travel(key==='z'&&!ev.shiftKey)
+  }else if(!$('#treeEditor').hidden)return
+  else if(key==='/'&&!textInput&&!ctrl){
+    ev.preventDefault();if(document.body.classList.contains('wide'))wide()
+    if(innerWidth<=970)openSide('left')
+    $('#search').focus()
+  }else if(ev.altKey&&['arrowleft','arrowright'].includes(key)){
+    ev.preventDefault();go(index+(key==='arrowright'?1:-1))
+  }else if(key==='enter'&&ev.target===$('#search')){
+    const first=$('.navItem');if(first)go(+first.dataset.n)
+    ev.target.blur()
+  }
+})
+$('#file').onchange=ev=>{importFiles([...ev.target.files]);ev.target.value=''}
+$('#search').oninput=()=>{drawTree();$('#tree').scrollTop=0}
+window.addEventListener('dragover',ev=>{if(ev.dataTransfer.types.includes('Files'))ev.preventDefault()})
+window.addEventListener('drop',async ev=>{
+  const files=[...ev.dataTransfer.files]
+  if(!files.length)return
+  ev.preventDefault()
+  if(modal.open)return
+  const items=[...ev.dataTransfer.items].filter(x=>x.kind==='file')
+  const handles=await Promise.all(items.map(async item=>{try{return await item.getAsFileSystemHandle?.()}catch{return null}}))
+  importFiles(files,handles)
+})
+window.addEventListener('resize',()=>{closePop();sizeCard();sizeSide();if(innerWidth>970)closeSide()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)cacheDraft()})
+window.addEventListener('pagehide',()=>{if(pending)cacheDraft()})
+window.addEventListener('beforeunload',ev=>{
+  if(pending)cacheDraft()
+  if(pending||FileSync.isBusy()){ev.preventDefault();ev.returnValue=''} 
+})
+new ResizeObserver(sizeCard).observe($('#desk'))
+$$('[data-icon]').forEach(n=>n.outerHTML=ico(n.dataset.icon))
+let previousLink=null,recoverDraft=false
+try{
+  const saved=localStorage.getItem(STORAGE)
+  const stored=JSON.parse(saved)
+  if(stored?.doc?.events?.[stored.index]){
+    for(const e of stored.doc.events)e.portrait??=''
+    migrateDescriptions(stored.doc)
+    migrateAfter(stored.doc)
+    ;({doc,index,op}=stored)
+    descIndex=descriptionRows(eventNow())[stored.descIndex]?stored.descIndex:0
+    previousLink=stored.link
+    recoverDraft=stored.backupPending??true
+  }
+}catch{}
+if(!doc)doc=parseText(DATA.template)
+if(index>0)folded=new Set(chapters().slice(0,chapters().indexOf(eventNow().chapter)))
+draw();FileSync.resume(previousLink);Drafts.start(recoverDraft);saveDraft();FileSync.status()
+
+
+// 静态星空，用固定种子绘制。只在工作区尺寸变化后重绘。
+function paintSky(){
+  const c=$('#stars'),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1)
+  if(!w||!h)return
+  c.width=w*d;c.height=h*d
+  const ctx=c.getContext('2d')
+  let seed=15777
+  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  const table=Float32Array.from({length:65536},rnd)
+  function noise(x,y){
+    let ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy
+    a=a*a*(3-2*a);b=b*b*(3-2*b)
+    let k=ix+iy*233
+    return (table[k&65535]*(1-a)+table[(k+1)&65535]*a)*(1-b)+(table[(k+233)&65535]*(1-a)+table[(k+234)&65535]*a)*b
+  }
+  const dust=document.createElement('canvas')
+  dust.width=Math.min(w,850);dust.height=Math.min(h,980)
+  const dc=dust.getContext('2d'),buf=dc.createImageData(dust.width,dust.height)
+  for(let j=0,q=0;j<dust.height;j++)for(let i=0;i<dust.width;i++){
+    const x=i/dust.width,y=j/dust.height
+    let a=0,f=1.9,g=.55
+    for(let n=0;n<8;n++){a+=noise(x*f,y*f+25)*g;f*=2.18;g*=.55}
+    const l=y+.63*x-.81+(a-.5)*.37,band=Math.exp(-l*l*10)
+    const mist=band*(a*a*.88+.27)*(.78+noise(x*6+11,y*5)*.9)
+    const glow=Math.max(0,mist-.57)
+    const k=rnd()*3.4
+    buf.data[q++]=6+k+9*mist+glow*17
+    buf.data[q++]=13+k+24*mist+glow*24
+    buf.data[q++]=23+k+40*mist+glow*31
+    buf.data[q++]=255
+  }
+  dc.putImageData(buf,0,0);ctx.scale(d,d);ctx.drawImage(dust,0,0,w,h)
+  for(let n=0;n<w*h/255;n++){
+    const x=rnd()*w,y=rnd()*h,b=Math.pow(rnd(),6),r=.34+b*.68,o=.12+rnd()*.45
+    ctx.fillStyle='rgba(196,224,251,'+o+')'
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+    if(b>.92){
+      const grad=ctx.createRadialGradient(x,y,0,x,y,6)
+      grad.addColorStop(0,'#b9e4ff8c');grad.addColorStop(.25,'#83c6ff35');grad.addColorStop(1,'#538cdb00')
+      ctx.fillStyle=grad;ctx.fillRect(x-6,y-6,12,12)
+    }
+  }
+  const fade=ctx.createLinearGradient(0,0,0,h)
+  fade.addColorStop(0,'#060d18af');fade.addColorStop(.24,'#050c1500');fade.addColorStop(.78,'#050c1500');fade.addColorStop(1,'#060d18b0')
+  ctx.fillStyle=fade;ctx.fillRect(0,0,w,h)
+}
+new ResizeObserver(paintSky).observe($('#stars'))
+
+
+</script>
+</body></html>
