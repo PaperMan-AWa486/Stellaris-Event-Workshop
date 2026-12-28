@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.cjs",
-    "test": "node tools/test-nested.cjs"
+    "test": "node tools/test-nested.cjs && node tools/test-translation.cjs && node tools/test-recruit.cjs"
   },
   "devDependencies": {
     "lucide": "1.8.0",

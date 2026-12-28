@@ -61,7 +61,8 @@ const Revisions=(()=>{
                 o[field]=structuredClone(item[field]||[])
                 continue
               }
-              if(typeof item[field]!=='string')bad()
+              if(item[field]===undefined&&['role','reply'].includes(field))continue
+              if(typeof item[field]!=='string'||field==='role'&&!optionRoles.includes(item[field]))bad()
               o[field]=item[field]
             }
             return o
@@ -72,7 +73,7 @@ const Revisions=(()=>{
           e[k]=val
         }
       }
-      if(!e.chapter||!['普通事件','对话事件'].includes(e.type))bad()
+      if(!e.chapter||!eventTypes.includes(e.type))bad()
     }
     if(patch.order){
       if(!patch.order.length||new Set(patch.order).size!==patch.order.length)bad()
@@ -81,6 +82,11 @@ const Revisions=(()=>{
     return migrateAfter(doc)
   }
   function encode(target,doc){
+    if(target.kind==='workshop'&&doc.archived?.length&&target.original){
+      const events=doc.events.slice()
+      for(const {i,e} of doc.archived)events.splice(i,0,e)
+      doc={...doc,events}
+    }
     const {kind,original,base}=target,nl=newline(original)
     if(kind==='workshop')return (original.startsWith('\uFEFF')?'\uFEFF':'')+writeText(doc).replace(/\n/g,nl)
     throw Error('游戏脚本只读，请另存为 MD。')

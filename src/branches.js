@@ -27,12 +27,12 @@ const Branches=(()=>{
   const context=el=>resolve(el.closest('[data-scope]').dataset.scope,el.closest('[data-path]')?.dataset.path||'')
   const name=c=>c.item!=null?'候选 '+letter(c.item):c.b?numbered(c.index)+' '+branchKinds[c.b.kind]:scopeName(c.key)
   function text(b){
-    if(b.kind==='random_list')return b.items.length+' 项 · '+b.items.map(p=>p.value||'?').join(' / ')
+    if(weightedKind(b.kind))return b.items.length+' 项 · '+b.items.map(p=>p.value||'?').join(' / ')
     const lead=b.kind==='random'?b.value+'% · ':!b.kind?'权重 '+b.value+' · ':''
     return lead+([b.when,b.effect].filter(Boolean).join(' → ')||(b.children?b.children.length+' 个子分支':'待填写'))
   }
   function searchable(list){
-    return list.map(b=>[branchKinds[b.kind],b.when,b.effect,b.value,searchable(b.items||[]),searchable(b.children||[])].join(' ')).join(' ')
+    return list.map(b=>[branchKinds[b.kind],b.when,b.effect,b.value,b.modifier,searchable(b.items||[]),searchable(b.children||[])].join(' ')).join(' ')
   }
   function input(field,label,hint,number=false){
     const attrs=' data-bfield="'+field+'" placeholder="'+hint+'" aria-label="'+label+'" '+(preview?'readonly':'')
@@ -45,10 +45,11 @@ const Branches=(()=>{
   const addWeight=()=>preview?'':'<button data-act="weightAdd" class="weightAdd">'+ico('Plus')+'添加候选项</button>'
   const drill=()=>tool('branchEnter','ChevronRight','进入编辑')
   const options=item=>preview?'':tool(item?'weightMenu':'branchMenu','Ellipsis',item?'候选项操作':'分支操作')
+  const modifier=p=>p.modifier!==undefined?input('modifier',p.kind?'概率修正':'权重修正','影响概率或权重的规则'):''
   function fields(part){
-    if(!part.kind)return input('value','权重','1',true)+input('when','候选条件','留空表示始终参与')+input('effect','候选效果','抽中后执行什么？')
+    if(!part.kind)return input('value','权重','1',true)+input('when','候选条件','留空表示始终参与')+modifier(part)+input('effect','候选效果','抽中后执行什么？')
     return (conditionalKind(part.kind)?input('when','条件','满足什么条件？'):'')+
-      (part.kind==='random'?input('value','概率 (%)','0–100',true):'')+
+      (part.kind==='random'?input('value','概率 (%)','0–100',true)+modifier(part):'')+
       input('effect','效果',part.children?'在子分支之前执行，可留空':'执行什么？')
   }
   function children(key,path,part,depth){
@@ -59,12 +60,12 @@ const Branches=(()=>{
       '<div class="space"></div>'+addButton(key,path)+'</div>'
   }
   function editor(key,path,b,depth){
-    if(b.kind!=='random_list')return fields(b)+children(key,path,b,depth)
+    if(!weightedKind(b.kind))return fields(b)+children(key,path,b,depth)
     return b.items.map((p,j)=>{
       const w=child(path,'w'+j)
       return '<div class="weighted" data-path="'+w+'" data-weight="'+j+'"><div class="weightHead">'+
         '<b>'+letter(j)+'</b>'+input('value','权重','1',true)+'<div class="space"></div>'+drill()+options(true)+'</div>'+
-        input('when','候选条件','留空表示始终参与')+input('effect','候选效果','抽中后执行什么？')+
+        input('when','候选条件','留空表示始终参与')+modifier(p)+input('effect','候选效果','抽中后执行什么？')+
         children(key,w,p,depth)+'</div>'
     }).join('')+addWeight()
   }
@@ -93,12 +94,12 @@ const Branches=(()=>{
   }
   function detail(c,wide){
     const {key,path,b,part,item}=c,weighted=item!=null
-    const list=b?part.kind==='random_list'?part.items:part.children||[]:listFor(key)
+    const list=b?weightedKind(part.kind)?part.items:part.children||[]:listFor(key)
     const title='<div class="nodeTitle row"><h2>'+(b?name(c):'共用效果')+'</h2>'+
       (b&&!weighted?'<code>'+b.kind+'</code>':'')+'<div class="space"></div>'+
       (b&&!weighted&&!preview?'<button data-act="branchType" class="optPicker">类型'+ico('ChevronDown')+'</button>':'')+
       (b?options(weighted):'')+'</div>'
-    const isLottery=part.kind==='random_list'
+    const isLottery=weightedKind(part.kind)
     const content=b?(isLottery?'':fields(part)):'<textarea class="box" id="treeCommon" data-field="'+key+'" aria-label="共用效果" placeholder="在各分支之前执行，可留空" '+(preview?'readonly':'')+'></textarea>'
     const sub='<div class="nodeSub row"><strong>'+(isLottery?'随机候选项':b?'子分支':'效果分支')+'</strong><small>'+list.length+'</small><div class="space"></div>'+
       (isLottery?addWeight():addButton(key,path))+'</div>'
@@ -115,7 +116,7 @@ const Branches=(()=>{
   }
   function outline(key,base='',list=listFor(key)){
     return list.map((b,i)=>{
-      const path=child(base,b.kind?i:'w'+i),kids=b.kind==='random_list'?b.items:b.children
+      const path=child(base,b.kind?i:'w'+i),kids=weightedKind(b.kind)?b.items:b.children
       const folded=folds.has(b),title=name(resolve(key,path)),s=text(b)
       return '<div class="twig" data-kind="'+(b.kind||'weight')+'" data-path="'+path+'"><div class="twigRow'+(view.path===path?' selected':'')+'">'+
         (kids?.length?'<button data-act="treeFold" aria-label="折叠或展开'+title+'" aria-expanded="'+!folded+'">'+ico(folded?'ChevronRight':'ChevronDown')+'</button>':'<i></i>')+
@@ -167,7 +168,7 @@ const Branches=(()=>{
     if($('#treeCommon'))$('#treeCommon').value=owner(view.key)[view.key]
     for(const t of $$('#right [data-bfield],#treeEditor [data-bfield]')){
       const field=t.dataset.bfield
-      t.value=context(t).part[field]
+      t.value=context(t).part[field]??''
       if(field==='effect')refreshLink(t)
     }
     for(const bar of $$('.crumbs')){
@@ -179,7 +180,8 @@ const Branches=(()=>{
     const {key,path,part}=context(t),field=t.dataset.bfield
     if(part[field]===t.value)return
     begin([index,op,key,path,field].join('/'))
-    part[field]=t.value
+    if(field==='modifier'&&!t.value)delete part.modifier
+    else part[field]=t.value
     if(t.tagName==='TEXTAREA')fit(t)
     if(field==='effect')refreshLink(t)
     if($('#search').value)drawTree()
@@ -233,7 +235,7 @@ const Branches=(()=>{
   }
   function create(kind){
     const b=newBranch(kind)
-    if(kind==='random_list')b.items=[newWeighted(),newWeighted()]
+    if(weightedKind(kind))b.items=[newWeighted(),newWeighted()]
     state.set(b,true)
     return b
   }
@@ -256,11 +258,12 @@ const Branches=(()=>{
       const blocked=continuation(kind)&&!canFollow(list[i-1])||continuation(list[i+1]?.kind)&&!conditionalKind(kind)
       const replace=()=>{
         const next=create(kind)
-        if(kind!=='random_list'&&b.kind!=='random_list'){
+        if(weightedKind(kind)&&weightedKind(b.kind))next.items=b.items
+        else if(!weightedKind(kind)&&!weightedKind(b.kind)){
           next.effect=b.effect
           if(b.children)next.children=b.children
           if(conditionalKind(kind))next.when=b.when
-        }else if(kind==='random_list'){
+        }else if(weightedKind(kind)){
           next.items[0].effect=b.effect;next.items[0].when=b.when
           if(b.children)next.items[0].children=b.children
         }else{
@@ -272,8 +275,8 @@ const Branches=(()=>{
         update(key,()=>list[i]=next,path)
       }
       return [kind===b.kind?'Check':'ChevronRight',name,()=>{
-        const warn=b.kind==='random_list'?'仅保留第一个候选项的效果和子分支。其他候选项及所有权重会移除。':
-          b.when&&!conditionalKind(kind)&&kind!=='random_list'?'切换后会移除当前条件。':b.kind==='random'?'切换后会移除当前概率。':''
+        const warn=weightedKind(b.kind)&&!weightedKind(kind)?'仅保留第一个候选项的效果和子分支。其他候选项及所有权重会移除。':
+          b.when&&!conditionalKind(kind)&&!weightedKind(kind)?'切换后会移除当前条件。':b.kind==='random'?'切换后会移除当前概率和修正。':''
         if(warn)ask('改为'+name,'<p>'+warn+'</p>','切换',replace)
         else replace()
       },blocked||kind===b.kind]

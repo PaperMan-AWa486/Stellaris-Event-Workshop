@@ -46,7 +46,7 @@ function val(key){
   return v
 }
 function makeId(){
-  let n=1;while(doc.events.some(x=>x.id==='N'+String(n).padStart(2,'0')))n++
+  let n=1;while(doc.events.some(x=>x.id==='N'+String(n).padStart(2,'0'))||doc.archived?.some(x=>x.e.id==='N'+String(n).padStart(2,'0')))n++
   return 'N'+String(n).padStart(2,'0')
 }
 function info(create=false){
@@ -55,14 +55,17 @@ function info(create=false){
     (create?field('title','事件标题','新事件'):'')+
     field('chapter','章节',e.chapter,'list="chapterList"')+
     '<datalist id="chapterList">'+chapters().map(c=>'<option value="'+esc(c)+'"></option>').join('')+'</datalist>'+
-    (create?'<label class="fieldLabel">窗口类型</label><select class="single" id="m_type"><option>普通事件</option><option>对话事件</option></select>':
+    (create?'<label class="fieldLabel">窗口类型</label><select class="single" id="m_type"><option>普通事件</option><option>对话事件</option><option>领袖招募窗口</option></select>':
     (e.art?'<p class="hint">原有插图　'+esc(e.art)+'</p>':'')+area('artNote','配图说明')+area('notes','备注与演出说明')+'<p class="hint">编号和顺序变更后，请核对正文与效果中的引用。</p>'),create?'添加':'保存',()=>{
       const id=val('id'),ch=val('chapter')
-      if(!safeId.test(id)||doc.events.some(x=>x.id===id&&(create||x!==e)))throw Error('请输入唯一编号，可用汉字、字母、数字、点、间隔号、横线和下划线。')
+      if(!safeId.test(id)||doc.archived?.some(x=>x.e.id===id)||doc.events.some(x=>x.id===id&&(create||x!==e)))throw Error('请输入唯一编号，可用汉字、字母、数字、点、间隔号、横线和下划线。')
       const obj=create?newEvent(ch,id,val('title')):e
       change(()=>{
         if(create){
-          obj.type=$('#m_type').value;obj.options.push(newOption('A','继续。'));descIndex=0
+          obj.type=$('#m_type').value
+          if(obj.type==='领袖招募窗口')Recruit.defaults(obj)
+          else obj.options.push(newOption('A','继续。'))
+          descIndex=0
         }else{obj.artNote=$('#m_artNote').value;obj.notes=$('#m_notes').value;obj.id=id}
         if(create||ch!==e.chapter){
           if(!create)doc.events.splice(index,1)
@@ -142,7 +145,7 @@ function editDescriptionCondition(){
 async function splitOldDescription(){
   const e=eventNow()
   try{
-    const refs=await Stellaris.dictionary()
+    const refs=ScriptTools.get()||await Stellaris.dictionary()
     if(e!==eventNow()||preview)return
     const groups=Stellaris.splitLegacy(e,refs)
     if(!groups)return toast('没有找到能与旧版正文完全匹配的分支，已保留原文')
@@ -178,19 +181,22 @@ function descMenu(b){
     ['Trash2','删除'+label,()=>ask('删除'+label,'<p>确认删除'+label+'？'+(shared?'同组其余文本和条件将保留。':'对应的描述条件也会删除。')+'</p>','删除',()=>change(remove),{danger:true}),!shared&&groups.length===1,'dangerText']
   ])
 }
-function addOption(){
+function addOption(role=''){
   const e=eventNow()
   change(()=>{
     let n=e.options.length
     while(e.options.some(o=>o.id===letter(n)))n++
-    op=e.options.push(newOption(letter(n)))-1
+    op=e.options.push({...newOption(letter(n)),role})-1
   })
+  if(role==='仅回复')Recruit.reply(op)
   const t=$$('.choice textarea')[op];t.focus();t.scrollIntoView({block:'nearest'})
 }
 function optMenu(b){
+  choose(+b.closest('.choice').dataset.n)
   const list=eventNow().options
   function move(d){change(()=>{const [o]=list.splice(op,1);op+=d;list.splice(op,0,o)})}
   menu(b,[
+    ['MessagesSquare','选项类型与回复',Recruit.editOption],
     ['PencilLine','编辑选项编号',()=>{
       ask('选项 '+letter(op),field('id','选项编号',optionNow().id),'保存',()=>{
         const id=val('id')
@@ -302,6 +308,11 @@ async function importFiles(files,handles=[],updating=false){
     const texts=files.filter(f=>!/\.ya?ml$/i.test(f.name)),locales=files.filter(f=>/\.ya?ml$/i.test(f.name))
     if(texts.length!==1)throw Error('每次请选择一份事件 TXT 或 MD 剧本。可以同时附带多份本地化 YML。')
     const f=texts[0],raw=await readUTF8(f),{kind,original,data}=Revisions.unpack(raw)
+    if(/\.txt$/i.test(f.name)&&!/^###\s+\S+/m.test(raw)&&/^\s*(?:origin|civic)_[\w.]+\s*=\s*\{/im.test(raw)){
+      const nodes=Clausewitz.parse(raw)
+      if(!Clausewitz.definitions(nodes).length)
+        throw Error('这是起源或国民理念定义文件。请从原版或模组的 events 目录选择事件 TXT。')
+    }
     const handle=handles[files.indexOf(f)]
     const localeHandles=locales.map(l=>handles[files.indexOf(l)]||null)
     const link=base=>handle?{handle,kind,locales:localeHandles,...(kind==='script'?{}:
@@ -311,31 +322,39 @@ async function importFiles(files,handles=[],updating=false){
       const base=parseText(original)
       const next=Revisions.restore(base,data)
       if(base!==next)migrateAfter(base)
+      const hidden=Stellaris.foreground(next)
       if(updating)return {next,link:link(base)}
-      return offer(next,f.name,'',link(base))
+      return offer(next,f.name,hidden?'<p class="hint">跳过 '+hidden+' 个后台事件。原位保存 MD 会保留它们。</p>':'',link(base))
     }
-    const refs=await Stellaris.dictionary()
-    const dict=Object.assign(Object.create(null),refs.dict)
-    await addLocalisations(locales,dict)
+    const defaults=await Stellaris.dictionary()
+    const overrides=Object.create(null)
+    await addLocalisations(locales,overrides)
     function previewImport(){
-      const {doc:base,stats:s}=Stellaris.read(original,f.name,dict,refs)
+      const refs=ScriptTools.get()||defaults
+      const dict=Object.assign(Object.create(null),refs.dict,overrides)
+      const {doc:base,stats:s}=Stellaris.read(original,f.name,dict,refs,!!data)
       const next=Revisions.restore(base,data)
+      ScriptTranslation.remember(next,defaults.dict,overrides)
+      if(data)Stellaris.foreground(next)
+      if(!next.events.length)throw Error('已跳过 '+s.hidden+' 个后台事件。此文件没有可显示的前台事件。'+(s.inline?'请先读取脚本库以展开内联脚本。':''))
       if(updating)return {next,link:link(base)}
       const warnings=[]
       if(s.missing.size)warnings.push(s.missing.size+' 个键缺少译文，原样保留。例　'+[...s.missing].slice(0,3).join('、'))
       if(s.external)warnings.push(s.external+' 个事件引用文件外的 base，仅显示本文件提供的字段。')
-      if(s.inline)warnings.push(s.inline+' 处外部 inline_script 引用已保留在备注中。')
+      if(s.inline)warnings.push(s.inline+' 处 inline_script 未展开，请读取脚本库或核对原文件。')
       offer(next,'群星事件脚本　'+f.name,
-        '<div class="localeBox"><b>已匹配 '+s.hits+' 处本地化文本</b>'+(s.hidden?' · 含 '+s.hidden+' 个隐藏事件':'')+
-        '<p class="hint">'+esc(locales.length?'已追加 '+locales.map(x=>x.name).join('、'):'请添加对应的 YML 文件，未匹配的文本会显示键名。')+'</p>'+
+        '<div class="localeBox"><b>已匹配 '+s.hits+' 处本地化文本</b>'+(s.hidden?' · 已跳过 '+s.hidden+' 个后台事件':'')+
+        '<p class="hint">'+esc(locales.length?'已追加 '+locales.map(x=>x.name).join('、'):ScriptTools.get()?'已使用本机脚本库。':'可在下方读取游戏目录，或单独添加 YML 文件。')+'</p>'+
+        (s.calls||s.generated?'<p>匹配 '+s.calls+' 处脚本调用，内联生成 '+s.generated+' 个事件。</p>':'')+
         warnings.map(w=>'<p class="hint warn">'+esc(w)+'</p>').join('')+
         '<button id="addLocale" class="outline">'+ico('Plus')+'添加本地化 .yml</button><input type="file" id="locales" multiple accept=".yml,.yaml" hidden></div>'+
-        (data?'<p class="hint">已读取文件内的工坊修订。</p>':''),link(base))
+        ScriptTools.panel()+(data?'<p class="hint">已读取文件内的工坊修订。</p>':''),link(base))
+      ScriptTools.bind(()=>{try{previewImport()}catch(e){modal.querySelector('.err').textContent=e.message}})
       const input=$('#locales')
       async function append(more,refs=[]){
         if(!more.length)return
         try{
-          await addLocalisations(more,dict)
+          await addLocalisations(more,overrides)
           locales.push(...more)
           localeHandles.push(...more.map((_,i)=>refs[i]||null))
           if(modal.open&&input.isConnected)previewImport()
@@ -386,6 +405,7 @@ function descriptionMenu(b){
   ]))
 }
 const commands={
+  scriptTools:()=>ScriptTools.show(),
   ...Branches.actions,
   drafts:Drafts.show,draftNow:Drafts.now,draftRead:b=>Drafts.select(b,false),draftExport:b=>Drafts.select(b,true),
   project:projectMenu,undo:()=>travel(true),redo:()=>travel(false),
@@ -393,7 +413,7 @@ const commands={
   export:b=>menu(b,[['FileDown','下载 MD 副本',output],['FileDown','另存为 MD…',FileSync.saveAs],null,['CircleHelp','导入规范与模板',help]]),
   help,reference,source:original,
   backup:output,template:()=>download('事件模板.md',DATA.template),spec:()=>download('导入规范.md',DATA.guide),
-  normal:()=>switchType('普通事件'),dialogue:()=>switchType('对话事件'),wide,
+  ...Recruit.actions,recruit:()=>switchType('领袖招募窗口'),normal:()=>switchType('普通事件'),dialogue:()=>switchType('对话事件'),wide,
   preview:()=>{preview=!preview;if(preview)descIndex=randomDescription();merging='';drawGame();drawSide()},
   prev:()=>go(index-1),next:()=>go(index+1),jump,
   links:b=>menu(b,b.dataset.n.split(',').map(id=>['ArrowUpRight',doc.events[id].id+'　'+displayName(doc.events[id]),()=>go(+id)])),
@@ -410,7 +430,7 @@ const commands={
   desc:b=>selectDescription(+b.dataset.n),descRoll:()=>selectDescription(randomDescription(true)),
   descAdd:()=>addDescription(),descRandom:()=>addDescription(true),descMenu,descEdit:editDescriptionCondition,
   descList:descriptionMenu,descPicker:descriptionMenu,
-  add:addOption,optMenu,select:b=>choose(+b.closest('.choice').dataset.n,true),
+  add:()=>addOption(),question:()=>addOption('仅回复'),optMenu,select:b=>Recruit.select(b,true),
   options:b=>menu(b,eventNow().options.map((o,n)=>[n===op?'Check':'ChevronRight',letter(n)+'　'+(o.text||'空选项'),()=>choose(n,false,true)])),
   collapse:b=>collapse(b.closest('[data-group]').dataset.group),editField:b=>{if(!preview)editField(b.dataset.key)},
   close:()=>modal.close(),ok:commit,left:()=>openSide('left'),right:()=>openSide('right')
@@ -422,7 +442,7 @@ document.addEventListener('click',ev=>{
   if(b){ev.preventDefault();commands[b.dataset.act]?.(b);return}
   if(ev.target.closest('.readText'))editBody(ev)
   const c=ev.target.closest('.choice')
-  if(c&&!preview)choose(+c.dataset.n,!ev.target.closest('textarea'))
+  if(c)Recruit.select(c,!ev.target.closest('textarea'))
 })
 document.addEventListener('pointerdown',ev=>{
   const c=ev.target.closest('.choice')
@@ -442,6 +462,7 @@ document.addEventListener('keydown',ev=>{
   }
   if(key==='escape'){
     if(!pop.hidden)closePop()
+    else if(Recruit.closeReply())return
     else if(Branches.back())return
     else if(!$('#shade').hidden)closeSide()
     else if($('#search').value)commands.clear()
@@ -495,6 +516,12 @@ try{
     for(const e of stored.doc.events)e.portrait??=''
     migrateDescriptions(stored.doc)
     migrateAfter(stored.doc)
+    try{Stellaris.foreground(stored.doc,stored)}
+    catch(e){
+      localStorage.setItem(STORAGE+'.background',saved)
+      toast(e.message)
+      throw e
+    }
     ;({doc,index,op}=stored)
     descIndex=descriptionRows(eventNow())[stored.descIndex]?stored.descIndex:0
     previousLink=stored.link

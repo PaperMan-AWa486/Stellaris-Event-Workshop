@@ -156,7 +156,12 @@ const Drafts=(()=>{
         download(row.title+' - '+stamp(row.at).replaceAll(':','-')+'.md',writeText(row.doc))
         return
       }
+      const skipped=Stellaris.foreground(row.doc,row)
       const event=row.doc.events[row.index]
+      if(skipped){
+        row.summary=countSummary(row.doc)
+        row.event=event.id+'　'+displayName(event)
+      }
       const rows=descriptionRows(event),body=(rows[row.descIndex]||rows[0]).body
       ask('读取这份草稿？','<p class="hint">'+stamp(row.at)+' · '+esc(row.reason)+'</p>'+
         '<h3>'+esc(row.title)+'</h3><p>'+esc(row.summary)+'</p><div class="draftPreview"><b>'+esc(row.event)+(rows.length>1?' · 描述 '+descriptionLetter(row.descIndex||0):'')+'</b>'+

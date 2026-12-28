@@ -83,10 +83,10 @@ function go(n){
   folded.delete(eventNow().chapter);closeSide();draw();cacheDraft()
 }
 function optionText(o){
-  return [o.id,o.text,o.allow,o.visible,o.effect,Branches.searchable(o.effectBranches)].join(' ')
+  return [o.id,o.text,o.reply,o.role,o.allow,o.visible,o.effect,Branches.searchable(o.effectBranches)].join(' ')
 }
 function matches(e,s){
-  const text=[e.id,e.title,...e.descriptions.flatMap(g=>[g.when,...g.texts]),e.speaker,e.portrait,e.art,e.artNote,e.condition,e.immediate,e.after,e.notes,e.source,
+  const text=[e.id,e.title,...e.descriptions.flatMap(g=>[g.when,...g.texts]),e.speaker,e.portrait,...Object.keys(blankLeader).map(k=>e[k]),e.art,e.artNote,e.condition,e.immediate,e.after,e.notes,e.source,
     Branches.searchable(e.immediateBranches),Branches.searchable(e.afterBranches),
     ...e.options.map(optionText)].join(' ')
   return text.toLowerCase().includes(s.trim().toLowerCase())
@@ -108,7 +108,7 @@ function drawTree(scroll=false){
     (closed?'':g.els.map(n=>{
       const e=doc.events[n],dialog=e.type==='对话事件',text=displayName(e)
       const caption=text+(dialog&&e.speaker&&text!==e.speaker?' · '+e.speaker:'')
-      return '<button data-act="event" data-n="'+n+'" class="navItem '+(e.source?'nativeEvent ':'')+(index===n?'selected':'')+'" title="'+esc(e.id+' · '+caption+(e.source?'':'  '+(category[e.id[0]]||'')))+'">'+ico(dialog?'MessagesSquare':'FileText')+'<code>'+esc(e.id)+'</code><span>'+esc(caption)+'</span></button>'
+      return '<button data-act="event" data-n="'+n+'" class="navItem '+(e.source?'nativeEvent ':'')+(index===n?'selected':'')+'" title="'+esc(e.id+' · '+caption+(e.source?'':'  '+(category[e.id[0]]||'')))+'">'+ico(e.type==='领袖招募窗口'?'UserRound':dialog?'MessagesSquare':'FileText')+'<code>'+esc(e.id)+'</code><span>'+esc(caption)+'</span></button>'
     }).join(''))
   }).join('')||'<div class="empty">没有匹配的事件<br><button data-act="clear">清除搜索</button></div>'
   if(scroll)list.querySelector('.selected')?.scrollIntoView({block:'nearest'})
@@ -216,7 +216,7 @@ function sizeDescription(){
 }
 function selectDescription(n,fromSide=false){
   if(!descriptionRows(eventNow())[n])return
-  descIndex=n;merging=''
+  Recruit.closeReply();descIndex=n;merging=''
   const left=$('.descTabs')?.scrollLeft||0
   drawDescription()
   if($('.descTabs'))$('.descTabs').scrollLeft=left
@@ -228,32 +228,35 @@ function selectDescription(n,fromSide=false){
   cacheDraft()
 }
 function choices(e){
-  return e.options.map((o,n)=>'<div class="choice '+(op===n&&!preview?'active':'')+'" data-n="'+n+'"><button class="letter editOnly" data-act="select" title="'+esc(o.id)+'">'+letter(n)+'</button>'+
+  return e.options.map((o,n)=>'<div class="choice '+(op===n&&!preview?'active':'')+'" data-n="'+n+'" data-role="'+esc(o.role)+'">'+Recruit.replyButton(o,n)+'<button class="letter editOnly" data-act="select" title="'+esc(o.id)+'">'+letter(n)+'</button>'+
   '<textarea rows="1" data-field="text" aria-label="选项 '+letter(n)+'" placeholder="输入选项内容" '+(preview?'readonly':'')+'></textarea>'+tool('optMenu','Ellipsis','选项 '+letter(n)+' · '+o.id,'editOnly')+'</div>').join('')+
-  '<button class="addOption editOnly" data-act="add">'+ico('Plus')+'添加选项</button>'
+  '<div class="addChoices editOnly"><button class="addOption" data-act="add">'+ico('Plus')+'添加选项</button>'+
+  (e.type!=='普通事件'?'<button class="addOption" data-act="question">'+ico('MessagesSquare')+'添加提问</button>':'')+'</div>'
 }
 function drawGame(){
   const e=eventNow(),a=$('#window'),talk=e.type==='对话事件'
-  a.className=(talk?'talk ':'')+(e.options.length>3?'many ':'')+(preview?'preview':'')
+  const recruit=e.type==='领袖招募窗口'
+  a.className=(recruit?'recruit ':'')+(talk?'talk ':'')+(e.options.length>3?'many ':'')+(preview?'preview':'')
   a.innerHTML='<div class="frameInset"></div><div class="gameTitle"><svg class="gem"><use href="#ico-brand"/></svg>'+
     '<input data-field="title" aria-label="事件标题" placeholder="事件标题" '+(preview?'readonly':'')+'>'+
     '<button class="eid editOnly" data-act="info" title="'+esc(e.id)+' · 事件编号与备注">'+esc(e.id)+'</button>'+
     (e.source?tool('source','FileText','查看原始事件脚本','editOnly'):'')+
     tool('info','NotebookPen','编辑配图说明与事件备注', 'editOnly '+(e.notes||e.artNote?'hasNote':''))+
     tool('eventMenu','Ellipsis','事件操作','editOnly')+'</div><div class="eventline"></div>'+
-    '<div class="gameMain">'+picture(e)+'<div id="description"></div><div class="lower"><div class="copyBox"><div class="readText"></div>'+
+    '<div class="gameMain">'+(recruit?Recruit.card(e):picture(e))+'<div id="description"></div><div class="lower"><div class="copyBox"><div class="readText"></div>'+
     '<textarea class="bodyText" data-field="body" aria-label="事件正文" placeholder="点击输入事件正文…" '+(preview?'hidden':'')+'></textarea></div><div class="buttons">'+choices(e)+'</div></div></div>'
   if(talk)refreshPortrait()
+  if(recruit)Recruit.bind(e)
   $('[data-field=title]').value=e.title
   const note=$('[data-field=artNote]')
   if(note)note.value=e.artNote||(!recognized(e.art)?e.art:'')
   drawDescription()
   $('.readText').onscroll=bodyScroll
   $$('.choice textarea').forEach((t,n)=>t.value=e.options[n].text)
-  action('normal').classList.toggle('on',!talk);action('dialogue').classList.toggle('on',talk)
+  action('recruit').classList.toggle('on',recruit);action('normal').classList.toggle('on',!talk&&!recruit);action('dialogue').classList.toggle('on',talk)
   action('preview').classList.toggle('on',preview)
   action('preview').innerHTML=ico(preview?'PencilLine':'Eye')+(preview?'返回编辑':'预览')
-  action('normal').disabled=action('dialogue').disabled=preview
+  action('recruit').disabled=action('normal').disabled=action('dialogue').disabled=preview
   $('#desk').scrollTop=0
   sizeCard()
 }
@@ -276,6 +279,10 @@ function sizeCard(){
   sizeDescription()
   const note=$('[data-field=artNote]')
   if(note)fit(note)
+  if($('#window').classList.contains('recruit')){
+    for(const el of $$('.choice:is([data-role=招募],[data-role=忽略])'))
+      el.classList.toggle('longLabel',el.querySelector('textarea').value.length>12)
+  }
   $$('.choice textarea').forEach(fit)
   const horizontal=getComputedStyle($('.lower')).display==='grid'
   const overhead=$('#window').offsetHeight-$('.lower').offsetHeight+(horizontal?0:$('.buttons').offsetHeight+12)
@@ -284,6 +291,8 @@ function sizeCard(){
 }
 function choose(n,focus=false,fromSide=false){
   if((preview&&!fromSide)||!eventNow().options[n])return
+  if(fromSide)Recruit.reply(n)
+  else if(op!==n)Recruit.closeReply()
   if(n!==op||fromSide){
     Branches.reset()
     op=n;merging=''
@@ -302,7 +311,7 @@ function choose(n,focus=false,fromSide=false){
   if(focus)$$('.choice textarea')[op].focus()
 }
 const labels={condition:'事件触发条件',visible:'选项条件',allow:'允许条件',immediate:'立刻效果',effect:'选项效果',after:'后续效果'}
-const hints={condition:'何时触发这个事件？',visible:'始终显示',allow:'始终允许选择',immediate:'事件打开时发生什么？',effect:'选择后发生什么？',after:'选项结算后直接执行，可写延时和跳转'}
+const hints={condition:'何时允许触发这个事件？',visible:'始终显示',allow:'始终允许选择',immediate:'事件打开时发生什么？',effect:'选择后发生什么？',after:'选项结算后直接执行，可写延时和跳转'}
 const afterHelp={after:'选项结算后直接执行。需要条件判断时，点「添加分支」。'}
 const closed=new Set()
 function links(key,value){
@@ -348,7 +357,7 @@ function drawSide(keep=false){
   if(!Branches.drawEditor())side.innerHTML=section('description','FileText','描述条件',descField,descControls)+
     section('event','ListFilter','共用条件与效果',field('condition')+field('immediate'))+
     section('option','MessagesSquare','选项条件与效果',field('visible')+field('allow')+field('effect'),
-      o?picker('options','选项 '+letter(op),o.id+' '+o.text):'<small class="noOptions">无选项</small>')+
+      o?picker('options','选项 '+letter(op)+(o.role==='仅回复'?' · 仅回复':''),o.id+' '+o.text):'<small class="noOptions">无选项</small>')+
     section('after','Zap','接续效果',field('after'))
   $$('#right textarea[data-field]').forEach(t=>{
     const key=t.dataset.field;t.value=key==='descWhen'?group.when:(optKeys.includes(key)?o:e)?.[key]||''
@@ -393,7 +402,7 @@ function onEdit(ev){
   const t=ev.target,k=t.dataset.field
   if(t.dataset.bfield)return Branches.edit(t)
   if(!k||preview)return
-  const n=k==='text'?Number(t.closest('.choice').dataset.n):op
+  const n=k==='text'?Number(t.closest('.choice').dataset.n):k==='reply'?Number(t.dataset.n):op
   const desc=k==='body'||k==='descWhen'?descriptionNow():null
   const target=desc?desc.group:k==='text'||optKeys.includes(k)?eventNow().options[n]:eventNow()
   const field=k==='descWhen'?'when':k
@@ -404,7 +413,7 @@ function onEdit(ev){
     // 正文预览决定窗口高度。输入时同步尺寸，避免失焦时标签在按下和松开鼠标之间移位。
     $('.readText').innerHTML=bodyMarkup(t.value)
   }else target[field]=t.value
-  if(k==='title'||k==='speaker'||(desc&&$('#search').value))drawTree()
+  if(k==='title'||k==='speaker'||((desc||k==='reply')&&$('#search').value))drawTree()
   if(k==='speaker'||k==='portrait'){refreshPortrait();sizeCard()}
   if(k==='artNote'){
     t.closest('.artNote').classList.toggle('missing',!t.value)

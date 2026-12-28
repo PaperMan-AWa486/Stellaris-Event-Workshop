@@ -9,19 +9,25 @@ function descriptionLetter(n){
 function descriptionRows(e){
   return e.descriptions.flatMap(group=>group.texts.map((body,offset)=>({group,offset,body})))
 }
+const eventTypes=['普通事件','对话事件','领袖招募窗口']
+const optionRoles=['','仅回复','招募','忽略']
+const leaderFields={领袖职业:'leaderClass',领袖等级:'level',领袖年龄:'age',领袖思潮:'ethic',领袖品质:'tier',领袖特质:'traits',领袖履历:'bio',领袖语录:'quote'}
+const blankLeader=Object.fromEntries(Object.values(leaderFields).map(k=>[k,'']))
 function migrateDescriptions(doc){
   for(const e of doc.events){
     if(!e.descriptions?.length)e.descriptions=[newDescription(e.body)]
     delete e.body
     e.immediateBranches??=[];e.afterBranches??=[]
-    for(const o of e.options)o.effectBranches??=[]
+    for(const k of Object.keys(blankLeader))e[k]??=''
+    for(const o of e.options){o.effectBranches??=[];o.role??='';o.reply??=''}
   }
 }
 function newEvent(chapter,id,title='') {
-  return {chapter,id,title,type:'普通事件',speaker:'',portrait:'',art:'',artNote:'',descriptions:[newDescription()],condition:'',immediate:'',postWhen:'',after:'',notes:'',options:[],immediateBranches:[],afterBranches:[]}
+  return {chapter,id,title,type:'普通事件',...blankLeader,speaker:'',portrait:'',art:'',artNote:'',descriptions:[newDescription()],condition:'',immediate:'',postWhen:'',after:'',notes:'',options:[],immediateBranches:[],afterBranches:[]}
 }
-function newOption(id,text='') { return {id,text,visible:'',allow:'',effect:'',effectBranches:[]} }
-const branchKinds={always:'无条件执行',if:'条件执行',else_if:'否则如果',else:'否则',random:'概率执行',random_list:'权重随机'}
+function newOption(id,text='') { return {id,text,role:'',reply:'',visible:'',allow:'',effect:'',effectBranches:[]} }
+const branchKinds={always:'无条件执行',if:'条件执行',else_if:'否则如果',else:'否则',random:'概率执行',random_list:'权重随机',locked_random_list:'锁定权重随机'}
+const weightedKind=k=>k==='random_list'||k==='locked_random_list'
 const branchKeys={立刻效果分支:'immediate',选项效果分支:'effect',后续效果分支:'after'}
 const conditionalKind=k=>k==='if'||k==='else_if'
 const continuation=k=>k==='else_if'||k==='else'
@@ -61,15 +67,16 @@ function migrateAfter(doc){
 const maxBranchDepth=64
 function validBranches(list,depth=1){
   const text=x=>typeof x==='string'
-  const validChildren=x=>x.children===undefined||validBranches(x.children,depth+1)
+  const validChildren=x=>(x.modifier===undefined||text(x.modifier))&&(x.children===undefined||validBranches(x.children,depth+1))
   return depth<=maxBranchDepth&&Array.isArray(list)&&list.every((b,i)=>b&&text(b.kind)&&Object.hasOwn(branchKinds,b.kind)&&
     (!continuation(b.kind)||conditionalKind(list[i-1]?.kind))&&text(b.when)&&text(b.effect)&&text(b.value)&&
-    Array.isArray(b.items)&&(b.kind==='random_list'?b.children===undefined&&b.items.length>0&&
+    Array.isArray(b.items)&&(weightedKind(b.kind)?b.children===undefined&&b.items.length>0&&
       b.items.every(x=>x&&x.kind===undefined&&x.items===undefined&&text(x.value)&&text(x.when)&&text(x.effect)&&validChildren(x)):!b.items.length&&validChildren(b)))
 }
 const fields = {类型:'type',说话人:'speaker',人物肖像:'portrait',肖像:'portrait',配图:'art',配图说明:'artNote',条件:'condition',立刻效果:'immediate',选项条件:'visible',选项允许条件:'allow',选项效果:'effect',后续条件:'postWhen',后续效果:'after',备注:'notes'}
 fields['原始脚本']='source'
-const optKeys = ['visible','allow','effect']
+Object.assign(fields,leaderFields,{选项类型:'role',选项回复:'reply'})
+const optKeys = ['visible','allow','effect','role','reply']
 const safeId = /^[\w\u4e00-\u9fff·.-]+$/
 function parseText(raw) {
   const text = raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
@@ -87,7 +94,8 @@ function parseText(raw) {
       target.kind=kind
       if(kind==='random')target.value='50'
     }
-    if(field==='type' && !['普通事件','对话事件'].includes(target.type))throw Error(e.id+' 的类型请填写“普通事件”或“对话事件”。')
+    if(field==='type'&&!eventTypes.includes(target.type))throw Error(e.id+' 的类型请填写普通事件、对话事件或领袖招募窗口。')
+    if(field==='role'&&!optionRoles.includes(target.role))throw Error(e.id+' 的选项类型请填写仅回复、招募或忽略，普通选项可省略。')
     if(['type','speaker','portrait'].includes(field)&&target[field].includes('\n')) throw Error(e.id+' 的类型、说话人和人物肖像只支持单行。')
     if(field==='art'&&/^(无|无插图|没有|暂无插图)$/.test(target.art.trim()))target.art=''
     target=field=null; lines=[]
@@ -105,14 +113,14 @@ function parseText(raw) {
     finish()
     if(b?.[1].trim()==='子分支结束'){
       if(!parents.length||b[2].trim())bad('【子分支结束】须独占一行，与【子分支】配对。')
-      if(branch.kind==='random_list'&&!branch.items.length)bad('权重随机至少需要一条【分支权重】。')
+      if(weightedKind(branch.kind)&&!branch.items.length)bad('权重随机至少需要一条【分支权重】。')
       const parent=parents.pop()
       branch=parent.branch;part=parent.part
       continue
     }
-    if(!b||!/^(子分支|分支(条件|效果|概率|权重))$/.test(b[1].trim())){
+    if(!b||!/^(子分支|分支(条件|效果|概率|权重|修正))$/.test(b[1].trim())){
       if(parents.length)bad('请先用【子分支结束】返回上一级。')
-      if(branch?.kind==='random_list'&&!branch.items.length)bad('权重随机至少需要一条【分支权重】。')
+      if(weightedKind(branch?.kind)&&!branch.items.length)bad('权重随机至少需要一条【分支权重】。')
       branch=part=null
     }
     if(inAppendix)bad('【附录】须放在末尾，其中的标题或字段须加反斜杠。')
@@ -137,7 +145,7 @@ function parseText(raw) {
     const name=b[1].trim()
     const desc=name.match(/^(随机)?(?:正文|描述)(?:\s*([a-zA-Z]+))?$/)
     if(name==='子分支'){
-      if(!part||branch.kind==='random_list'&&part===branch)bad('【子分支】须放在分支或权重候选项中。')
+      if(!part||weightedKind(branch.kind)&&part===branch)bad('【子分支】须放在分支或权重候选项中。')
       if(parents.length>=maxBranchDepth-1)bad('分支嵌套过深。')
       parents.push({branch,part})
       part.children??=[]
@@ -149,13 +157,14 @@ function parseText(raw) {
       branch=newBranch('');owner[key+'Branches'].push(branch)
       target=part=branch;field='kind'
     }else if(name==='分支权重'){
-      if(branch?.kind!=='random_list')bad('【分支权重】需要放在权重随机分支内。')
+      if(!weightedKind(branch?.kind))bad('【分支权重】需要放在权重随机分支内。')
       part=newWeighted();branch.items.push(part);target=part;field='value'
-    }else if(['分支条件','分支效果','分支概率'].includes(name)){
-      if(!part||branch.kind==='random_list'&&part===branch)bad('请先填写分支类型或当前候选的权重。')
-      field=({分支条件:'when',分支效果:'effect',分支概率:'value'})[name]
+    }else if(['分支条件','分支效果','分支概率','分支修正'].includes(name)){
+      if(!part||weightedKind(branch.kind)&&part===branch)bad('请先填写分支类型或当前候选的权重。')
+      field=({分支条件:'when',分支效果:'effect',分支概率:'value',分支修正:'modifier'})[name]
+      if(field==='modifier'&&branch.kind!=='random'&&!weightedKind(branch.kind))bad('只有概率或权重分支可以填写修正。')
       if(field==='value'&&branch.kind!=='random')bad('只有概率执行可以填写【分支概率】。')
-      if(field==='when'&&!conditionalKind(branch.kind)&&branch.kind!=='random_list')bad('这个分支类型没有独立条件。')
+      if(field==='when'&&!conditionalKind(branch.kind)&&!weightedKind(branch.kind))bad('这个分支类型没有独立条件。')
       if(linesForPart.get(part)?.has(field))bad('重复填写了【'+name+'】。')
       if(!linesForPart.has(part))linesForPart.set(part,new Set())
       linesForPart.get(part).add(field)
@@ -216,9 +225,10 @@ function writeText(doc) {
     for(const b of list){
       write(label+'分支',branchKinds[b.kind])
       if(b.kind==='random')write('分支概率',b.value,true)
-      for(const part of b.kind==='random_list'?b.items:[b]){
+      for(const part of weightedKind(b.kind)?b.items:[b]){
         if(part!==b)write('分支权重',part.value,true)
         write('分支条件',part.when)
+        write('分支修正',part.modifier)
         write('分支效果',part.effect,true)
         if(part.children)branches('子',part.children)
       }
@@ -232,6 +242,7 @@ function writeText(doc) {
     write('类型',e.type)
     write('说话人',e.speaker)
     write('人物肖像',e.portrait)
+    for(const [label,key] of Object.entries(leaderFields))write(label,e[key])
     if(e.art||!e.artNote)write('配图',e.art||'无插图')
     write('配图说明',e.artNote)
     for(const label of ['条件','立刻效果'])write(label,e[fields[label]])
@@ -244,7 +255,7 @@ function writeText(doc) {
     })
     for(const o of e.options){
       write('选项 '+o.id,o.text,true)
-      for(const label of ['选项条件','选项允许条件','选项效果'])write(label,o[fields[label]])
+      for(const label of ['选项类型','选项回复','选项条件','选项允许条件','选项效果'])write(label,o[fields[label]])
       branches('选项效果',o.effectBranches)
     }
     write('后续效果',e.after)

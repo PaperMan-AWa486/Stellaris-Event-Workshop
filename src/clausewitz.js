@@ -3,10 +3,10 @@
 const Clausewitz=(()=>{
   const eventKey=/^(?:[a-z0-9_]+_)?event$/i
   const isScript=s=>!/^###\s+\S+[^\n]*\n(?:\s*\n)*【/m.test(s)&&
-    (/^\s*(?:namespace|add_namespace|(?:[\w]+_)?event)\s*=/im.test(s)||/\b(?:\w+_)?event\s*=\s*\{/.test(s))
+    (/^\s*(?:inline_script|namespace|add_namespace|(?:[\w]+_)?event)\s*=/im.test(s)||/\b(?:\w+_)?event\s*=\s*\{/.test(s))
   function parse(src){
     const tokens=[]
-    const re=/#.*|"(?:\\[\s\S]|[^"\\])*"|@\[[^\]]*\]|[<>=!?]=|[{}=<>]|[^\s"{}=<>#!?]+|[!?]|"/g
+    const re=/#.*|"(?:\\[\s\S]|[^"\\])*"|@\\?\[[^\]]*\]|[<>=!?]=|[{}=<>]|[^\s"{}=<>#!?]+|[!?]|"/g
     const fail=(pos,msg)=>{throw Error('第 '+src.slice(0,pos).split('\n').length+' 行，'+msg)}
     for(const m of src.matchAll(re)){
       const s=m[0]
@@ -59,25 +59,34 @@ const Clausewitz=(()=>{
   const get=(n,key)=>all(n,key)[0]
   const value=(n,key)=>get(n,key)?.value||''
   const definitions=nodes=>nodes.filter(n=>eventKey.test(n.key)&&n.items)
-  // 仅展开构建时收录的脚本，导入文件中的路径不会用于访问文件系统。
-  function expand(root,templates,onInclude){
-    let budget=500
+  // 名称只查内存索引，不将脚本中的路径传给文件系统。
+  function expand(root,templates,onInclude,topOnly=false){
+    let budget=500,remaining=4000000
     function expandList(items,stack){
       const out=[]
       for(const node of items){
         if(node.key.toLowerCase()==='inline_script'){
           const name=value(node,'script')||node.value
-          if(!Object.hasOwn(templates,name)||stack.includes(name)||--budget<0){out.push(node);continue}
+          if(!Object.hasOwn(templates,name)||stack.includes(name)||stack.length>=32||--budget<0){out.push(node);continue}
           const args=Object.create(null)
           for(const x of node.items||[])if(x.key!=='script')args[x.key]=x.items?format(x):x.value
-          const src=templates[name].replace(/\$([\w.]+)(?:\|([^$]*))?\$/g,(m,k,f)=>args[k]??f??m)
+          let src
+          try{
+            src=templates[name].replace(/\$([\w.]+)(?:\|([^$]*))?\$/g,(m,k,f)=>{
+              const value=args[k]??f??m
+              if((remaining-=value.length)<0)throw Error()
+              return value
+            })
+            if((remaining-=src.length)<0)throw Error()
+          }catch{out.push(node);continue}
           let replacements
           try{replacements=parse(src)}catch{out.push(node);continue}
           if(onInclude)onInclude(name,src)
-          for(const x of replacements)x.raw=src.slice(x.start,x.end)
+          function mark(x){x.raw=src.slice(x.start,x.end);x.items?.forEach(mark)}
+          replacements.forEach(mark)
           out.push(...expandList(replacements,stack.concat(name)))
         }else{
-          out.push(node.items?{...node,items:expandList(node.items,stack)}:node)
+          out.push(node.items&&!topOnly?{...node,items:expandList(node.items,stack)}:node)
         }
       }
       return out
